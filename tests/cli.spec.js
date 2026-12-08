@@ -59,10 +59,10 @@ describe('input', () => {
   })
 
   it('--input reads a file relative to the working directory', () => {
-    const { code, stdout } = run(['--input', 'fixtures/bat.txt'], { cwd: path.join(FIXTURES, '..') })
+    const { code, stdout } = run(['--input', 'fixtures/j-tap.tap'], { cwd: path.join(FIXTURES, '..') })
 
     assert.equal(code, 0)
-    assert.match(stdout, /simple comparison - successful/)
+    assert.match(stdout, /is using registered runtime dependency rxjs/)
   })
 
   it('-i reads a file given as an absolute path', () => {
@@ -190,23 +190,31 @@ describe('exit codes', () => {
     assert.match(stderr, /some test suites failed/)
   })
 
-  it('exits 1 when a test fails (stdout)', { todo: 'stdout mode always exits 0' }, () => {
-    assert.equal(run([], { input: FAILING }).code, 1)
+  it('exits 1 when a test fails (stdout), after writing the XML', () => {
+    const { code, stdout, stderr } = run([], { input: FAILING })
+
+    assert.equal(code, 1)
+    assert.match(stdout, /<\/testsuites>/)
+    assert.match(stderr, /some test suites failed/)
   })
 
   it('exits 1 on "Bail out!" (-o)', t => {
     assert.equal(run(['-o', tempDir(t)], { input: tap('ok 1 a', 'Bail out! db down') }).code, 1)
   })
 
-  it('exits 1 on "Bail out!" (stdout)', { todo: 'stdout mode always exits 0' }, () => {
+  it('exits 1 on "Bail out!" (stdout)', () => {
     assert.equal(run([], { input: tap('ok 1 a', 'Bail out! db down') }).code, 1)
   })
 
   it('exits 0 when only TODO tests fail', t => {
-    assert.equal(run(['-o', tempDir(t)], { input: tap('ok 1 a', 'not ok 2 b # TODO later', '1..2') }).code, 0)
+    const input = tap('ok 1 a', 'not ok 2 b # TODO later', '1..2')
+
+    assert.equal(run(['-o', tempDir(t)], { input }).code, 0)
+    assert.equal(run([], { input }).code, 0)
   })
 
   it('exits 1 when the TAP stream ends early (missing plan)', t => {
     assert.equal(run(['-o', tempDir(t)], { input: fixture('tape-error.tap') }).code, 1)
+    assert.equal(run([], { input: fixture('tape-error.tap') }).code, 1)
   })
 })

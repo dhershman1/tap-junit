@@ -27,7 +27,7 @@ describe('output', () => {
   it('writes an empty testsuite when there are no tests', () => {
     const { stdout } = run(['-p'], { input: tap('1..0') })
 
-    assert.match(stdout, /\n {2}<testsuite name="Tap-Junit-Suite" tests="0" skipped="0" failures="0"\/>\n/)
+    assert.match(stdout, /\n {2}<testsuite name="Tap-Junit-Suite" tests="0" skipped="0" failures="0" errors="0"\/>\n/)
   })
 
   it('escapes XML special characters', () => {
@@ -65,8 +65,8 @@ describe('output', () => {
       input: tap('not ok 1 a', 'not ok 2 b # TODO later', 'not ok 3 c # SKIP', 'ok 4 d', '1..4')
     })
 
-    assert.match(stdout, /<testsuites tests="4" name="Tap-Junit" failures="1">/)
-    assert.match(stdout, /<testsuite name="Tap-Junit-Suite" tests="4" skipped="2" failures="1">/)
+    assert.match(stdout, /<testsuites tests="4" name="Tap-Junit" failures="1" errors="0">/)
+    assert.match(stdout, /<testsuite name="Tap-Junit-Suite" tests="4" skipped="2" failures="1" errors="0">/)
   })
 
   it('uses the YAML message as the failure message', () => {
@@ -82,8 +82,35 @@ describe('output', () => {
       input: tap('not ok 1 a', '  ---', '  found: null', '  wanted: 1', '  ...', '1..1')
     })
 
-    assert.equal(stderr, '')
+    assert.doesNotMatch(stderr, /TypeError/)
     assert.match(stdout, /<failure message="found: null&#10;wanted: 1" type="fail"\/>/)
+  })
+
+  it('keeps the lines of multi line diagnostics, like stack traces', () => {
+    const { stdout } = run([], {
+      input: tap(
+        'not ok 1 a',
+        '  ---',
+        '  operator: equal',
+        '  stack: |-',
+        '    Error: nope',
+        '        at one (a.js:1:1)',
+        '',
+        '        at two (b.js:2:2)',
+        '  ...',
+        '1..1'
+      )
+    })
+
+    assert.match(stdout, /message="operator: equal&#10;stack:&#10; {2}Error: nope&#10; {6}at one \(a.js:1:1\)&#10;&#10; {6}at two \(b.js:2:2\)"/)
+  })
+
+  it('indents nested diagnostics and lists', () => {
+    const { stdout } = run([], {
+      input: tap('not ok 1 a', '  ---', '  data:', '    got: 1', '    list: [x, y]', '  at: here', '  ...', '1..1')
+    })
+
+    assert.match(stdout, /message="data:&#10; {2}got: 1&#10; {2}list:&#10; {4}- x&#10; {4}- y&#10;at: here"/)
   })
 
   it('encodes whitespace in attributes so parsers keep it', () => {
@@ -122,32 +149,132 @@ describe('output', () => {
   }
 })
 
-// Confirmed bugs that need a design decision first. They are marked as todo so
-// they run and report, without failing the suite, until they are fixed.
-describe('known bugs', () => {
-  it('includes the results of subtests', { todo: 'subtests are dropped, only the parent assert is kept (output shape undecided)' }, () => {
+describe('subtests', () => {
+  it('flattens subtests into testcases named by their full path', () => {
     const { stdout } = run([], { input: fixture('node-test.tap') })
 
-    for (const name of ['adds', 'subtracts', 'multiplies']) {
-      assert.match(stdout, new RegExp(`name="${name}"`))
+    for (const name of ['math &gt; adds', 'math &gt; subtracts', 'math &gt; nested &gt; multiplies']) {
+      assert.match(stdout, new RegExp(`<testcase name="${name}"`))
     }
   })
 
-  it('reports a TAP stream that ends early (missing plan) in the XML', { todo: 'stream errors only exist in tap-parser, output shape undecided' }, () => {
+  it('numbers the flattened testcases in order', () => {
+    const { stdout } = run([], { input: fixture('node-test.tap') })
+    const ids = [...stdout.matchAll(/<testcase [^>]*id="(\d+)"/g)].map(([, id]) => Number(id))
+
+    assert.deepEqual(ids, [1, 2, 3, 4, 5])
+  })
+
+  it('leaves out parents that only summarise their subtests', () => {
+    const { stdout } = run([], { input: fixture('node-test.tap') })
+
+    assert.doesNotMatch(stdout, /<testcase name="math"/)
+    assert.doesNotMatch(stdout, /<testcase name="math &gt; nested"/)
+    assert.match(stdout, /<testsuites tests="5" name="Tap-Junit" failures="1" errors="0">/)
+  })
+
+  it('keeps a failing parent that has its own error, like a failing hook', () => {
+    const { stdout } = run([], {
+      input: tap(
+        '# Subtest: db',
+        '    not ok 1 - reads',
+        '      ---',
+        "      failureType: 'cancelledByParent'",
+        '      ...',
+        '    1..1',
+        'not ok 1 - db',
+        '  ---',
+        "  failureType: 'hookFailed'",
+        "  error: 'connection refused'",
+        '  ...',
+        '1..1'
+      )
+    })
+
+    assert.match(stdout, /<testcase name="db &gt; reads" id="1"><failure/)
+    assert.match(stdout, /<testcase name="db" id="2"><failure message="[^"]*error: connection refused/)
+  })
+
+  it('keeps a failing parent when none of its subtests failed', () => {
+    const { stdout } = run([], {
+      input: tap('# Subtest: group', '    ok 1 - inner', '    1..2', 'not ok 1 - group', '1..1')
+    })
+
+    assert.match(stdout, /<testcase name="group &gt; inner" id="1"\/>/)
+    assert.match(stdout, /<testcase name="group" id="2"><failure/)
+  })
+
+  it('does not record "# Subtest:" headers as comments', () => {
+    const { stdout } = run([], { input: fixture('node-test.tap') })
+
+    assert.doesNotMatch(stdout, /Subtest:/)
+  })
+})
+
+describe('comments', () => {
+  it('keeps every comment line before a test, not only the last one', () => {
+    const { stdout } = run([], { input: tap('# setup', '# more setup', 'ok 1 a', '1..1') })
+
+    assert.match(stdout, /<system-out># setup\n# more setup\n<\/system-out>/)
+  })
+
+  it('applies a comment block to the following tests until a new block (tape test names)', () => {
+    const { stdout } = run([], { input: tap('# first', 'ok 1 a', 'ok 2 b', '# second', 'ok 3 c', '1..3') })
+
+    assert.match(stdout, /name="a" id="1"><system-out># first\n/)
+    assert.match(stdout, /name="b" id="2"><system-out># first\n/)
+    assert.match(stdout, /name="c" id="3"><system-out># second\n/)
+  })
+
+  it('puts comments after a failing test without YAML in its failure (bats, Test::More)', () => {
+    const { stdout } = run([], {
+      input: tap('not ok 1 broken', '# (in test file x.bats, line 4)', "#   `false' failed", '#', 'ok 2 fine', '1..2')
+    })
+
+    assert.match(stdout, /<testcase name="broken" id="1"><failure message="" type="fail">\(in test file x.bats, line 4\)\n {2}`false' failed<\/failure><\/testcase>/)
+    assert.match(stdout, /<testcase name="fine" id="2"\/>/)
+  })
+
+  it('does not take comments after a failing test that has YAML diagnostics (tape)', () => {
+    const { stdout } = run([], {
+      input: tap('# one', 'not ok 1 a', '  ---', '  message: nope', '  ...', '# two', 'ok 2 b', '1..2')
+    })
+
+    assert.match(stdout, /<failure message="nope" type="fail"\/>/)
+    assert.match(stdout, /name="b" id="2"><system-out># two\n/)
+  })
+
+  it('keeps bats diagnostics with the test that failed', () => {
+    const { stdout } = run([], { input: fixture('bats-1.1.0.txt') })
+
+    assert.match(stdout, /name="assert_success - FAIL" id="2"><failure message="" type="fail">\(from function `assert_success'[^<]*foobar: command not found/)
+    assert.doesNotMatch(stdout, /<system-out>#\n/)
+  })
+})
+
+describe('stream errors', () => {
+  it('reports a TAP stream that ends early (missing plan) as an error testcase', () => {
     const { stdout } = run([], { input: fixture('tape-error.tap') })
 
-    assert.match(stdout, /no plan/)
+    assert.match(stdout, /<testcase name="Invalid TAP stream" id="2"><error message="no plan" type="tap-error"\/><\/testcase>/)
+    assert.match(stdout, /<testsuites tests="2" name="Tap-Junit" failures="0" errors="1">/)
   })
 
-  it('reports a TAP stream with the wrong number of tests in the XML', { todo: 'stream errors only exist in tap-parser, output shape undecided' }, () => {
+  it('reports a TAP stream with the wrong number of tests as an error testcase', () => {
     const { stdout } = run([], { input: tap('1..3', 'ok 1 a') })
 
-    assert.match(stdout, /incorrect number of tests/)
+    assert.match(stdout, /<error message="incorrect number of tests" type="tap-error"\/>/)
   })
 
-  it('reports "Bail out!" in the XML', { todo: 'bail out is never written, output shape undecided' }, () => {
+  it('reports "Bail out!" as an error testcase with its reason', () => {
     const { stdout } = run([], { input: tap('ok 1 a', 'Bail out! db down') })
 
-    assert.match(stdout, /db down/)
+    assert.match(stdout, /<testcase name="Bail out!" id="2"><error message="db down" type="bailout"\/><\/testcase>/)
+  })
+
+  it('reports "Bail out!" without a reason', () => {
+    const { stdout } = run([], { input: tap('ok 1 a', 'Bail out!') })
+
+    assert.match(stdout, /<testcase name="Bail out!" id="2"><error message="" type="bailout"\/><\/testcase>/)
   })
 })
