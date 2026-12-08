@@ -5,9 +5,22 @@
 ### BREAKING CHANGES
 
 - Node.js 22 or newer is now required (`engines` field added). Node 18 and 20 are end of life
+- Command line arguments are now parsed strictly
+  - Unknown flags (like a typo of `--output`) now print an error and exit with code `1` instead of being silently ignored
+  - Flags that need a value (`-o`, `-n`, `-s`, `-c`, `-i`) now error if the value is missing, instead of being treated as `true`
+  - Positional arguments are no longer allowed, so pass input files with `-i`/`--input`
+  - `-p`/`--pretty` and `-v`/`--version` no longer accept a value
+
+### Improved
+
+- Cut the runtime dependencies from 3 to 1. A fresh install of tap-junit went from 13 packages (7.1 MB) to 6 (2.2 MB)
+  - Removed `minimist` in favour of Node's built in `util.parseArgs`
+  - Removed `xmlbuilder2` in favour of a small built in XML writer (`src/xml.js`). Output is byte for byte identical
+- Writing the output file now uses `fs/promises` `mkdir({ recursive: true })` instead of a hand rolled recursive callback
 
 ### Chore
 
+- Bumped `tap-parser` to `18.3.4`
 - Replaced `standard` with `eslint` + `neostandard` (flat config); linting now covers `bin/` and `tests/` too, not just `src/`
 - Removed the `cross-env` and `npm-run-all` dev dependencies; scripts now call `node bin/tap-junit` directly
 - CI now runs on Node 22/24 with current GitHub Actions, uses npm caching, runs the test suite with coverage, and also runs on pushes to `release/**` branches
