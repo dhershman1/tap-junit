@@ -1,5 +1,20 @@
 # Changelog
 
+## v6.0.0
+
+### BREAKING CHANGES
+
+- Node.js 22 or newer is now required (`engines` field added). Node 18 and 20 are end of life
+
+### Chore
+
+- Replaced `standard` with `eslint` + `neostandard` (flat config); linting now covers `bin/` and `tests/` too, not just `src/`
+- Removed the `cross-env` and `npm-run-all` dev dependencies; scripts now call `node bin/tap-junit` directly
+- CI now runs on Node 22/24 with current GitHub Actions, uses npm caching, and runs the full `ci` script instead of only `npm test`
+- Added a `files` whitelist to `package.json` (removed `.npmignore`) so the tests, fixtures, Dockerfile and `.github` folder are no longer published to npm
+- Simplified `.gitattributes` to normalize every text file to LF
+- `npm audit fix` for dev dependency advisories
+
 ## v5.0.4
 
 ### New
