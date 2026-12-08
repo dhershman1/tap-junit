@@ -35,6 +35,9 @@ tape tests/thing.js | tap-junit > output/thing.xml
 
 # Name the suites, and pretty print the XML
 bats --tap test/ | tap-junit -s my-project -c cli-tests -p -o output
+
+# Several TAP outputs joined together are merged into one report
+cat results/*.tap | tap-junit -o output
 ```
 
 The bin can also be run directly with `./node_modules/tap-junit/bin/tap-junit`.
@@ -44,7 +47,7 @@ The bin can also be run directly with `./node_modules/tap-junit/bin/tap-junit`.
 | Option | Description | Default |
 | --- | --- | --- |
 | `-o, --output <dir>` | Directory to write the XML file to, created if needed. Without it the XML is printed to stdout | |
-| `-n, --name <file>` | Name of the output file. `.xml` is added if it has no extension, so `-n results` writes `results.xml` and `-n tape.xuni` writes `tape.xuni` | `tap.xml` |
+| `-n, --name <file>` | Name of the output file. `.xml` is added if it has no extension, so `-n results` writes `results.xml` and `-n tape.xuni` writes `tape.xuni`. Only letters, numbers, `_`, `-` and `.` are kept, and directories are dropped | `tap.xml` |
 | `-s, --suite <name>` | The `name` of the `<testsuites>` element | `Tap-Junit` |
 | `-c, --classname <name>` | The `name` of the `<testsuite>` element | `Tap-Junit-Suite` |
 | `-i, --input <file>` | Read TAP from a file instead of stdin | |
@@ -55,7 +58,7 @@ Unknown options, or options missing their value, print an error and exit with co
 
 ### Exit codes
 
-tap-junit exits with code `1` when any test fails, when the TAP stream has a `Bail out!` or ends early (like a crashed test run), or when the input or output file can't be used. The XML is always written in full first, so CI can still pick up the report.
+tap-junit exits with code `1` when any test fails, when the TAP stream has a `Bail out!` or ends early (like a crashed test run), when there is no TAP at all, or when the input or output file can't be used. The XML is always written in full first, so CI can still pick up the report.
 
 Failing `# TODO` tests do not fail the run, they are expected to fail.
 
@@ -122,11 +125,16 @@ at: Test.&lt;anonymous&gt; (test/math.js:9:5)</failure>
 | Subtests | Flattened into the one `<testsuite>`, named by their full path like `math > nested > multiplies` |
 | `Bail out! reason` | `<testcase name="Bail out!">` with `<error message="reason" type="bailout"/>` |
 | A stream with no plan, or the wrong number of tests | `<testcase name="Invalid TAP stream">` with `<error message="no plan" type="tap-error"/>` |
+| Input without any TAP (empty, or only other output) | `<testcase name="Invalid TAP stream">` with `<error message="no TAP input" type="tap-error"/>`, since it usually means the test runner crashed |
+| `1..0 # SKIP reason` | No testcases, with `All tests skipped: reason` in the `<testsuite>`'s `<system-out>` |
+| Output that is not TAP, like logging from the tests | The `<testsuite>`'s `<system-out>` |
 
 But wait, there's more:
 
 - **Failures**: the `message` attribute is the YAML `message`, or node's `error`, or else the test's description (in TAP that is the assertion message). The rest of the YAML diagnostics, like the stack trace, are the text of the `<failure>` element, which tools like Jenkins show as the stacktrace
 - **Subtests**: a parent test is left out when it only summarises its subtests, so a failure is not counted twice. It is kept when it has an error of its own, like a failing `before` hook, or when none of its subtests failed
+- **Several TAP streams**: TAP outputs joined together (like `cat a.tap b.tap`) are merged into the one `<testsuite>`. A new stream starts at a `TAP version` line, a second plan, or a test after a plan that ended the previous stream
+- **Broken YAML**: a YAML block that can't be parsed after a failing test is still put in its `<failure>`, as plain text
 - **Valid XML**: terminal color codes and other characters that are not allowed in XML are removed
 
 ## Comments
