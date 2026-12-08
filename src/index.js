@@ -3,28 +3,33 @@ import { EOL } from 'node:os'
 import { Parser } from 'tap-parser'
 import path from 'node:path'
 
-import { collect, streamErrors } from './collect.js'
+import { collect, report } from './collect.js'
 import serialize from './serialize.js'
+import { splitStreams } from './split.js'
 import write from './write.js'
 
-function sanitizeString (str = 'tap') {
-  const { name } = path.parse(str)
-
-  return name.replace(/[^\w-_.]/g, '').trim()
+/**
+ * Removes anything but letters (in any language), numbers, _ - and . from part of a file name
+ * @param {string} str
+ * @returns {string}
+ */
+function sanitizeString (str) {
+  return str.replace(/[^\p{L}\p{N}_.-]/gu, '')
 }
 
-function generateFileName (str = 'tap') {
+/**
+ * Builds a safe file name from the --name option, adding .xml when it has no extension
+ * Directories are dropped, so the file is always written into the output directory
+ * @param {string} [str] The --name option
+ * @returns {string}
+ */
+function generateFileName (str = '') {
   const { name, ext } = path.parse(str)
+  const base = sanitizeString(name)
+  const extension = sanitizeString(ext.slice(1))
 
-  // If the file already has an extension
-  // Then just clean that up and return it
-  if (ext) {
-    return `${sanitizeString(name)}${ext}`
-  }
-
-  // If no extension exists then clean up the string
-  // Then attach the .xml to it
-  return `${sanitizeString(str)}.xml`
+  // Nothing usable (like '' or '!!!'), or only dots (like '..'), would make a hidden or odd file
+  return `${/^\.*$/.test(base) ? 'tap' : base}.${extension || 'xml'}`
 }
 
 /**
@@ -57,23 +62,39 @@ function writeOutput (args, xml, passing) {
     })
 }
 
+/**
+ * Converts TAP into JUnit XML, written to the output directory or stdout
+ * Several TAP streams joined together (like `cat a.tap b.tap`) are merged into one report
+ * @param {Object} args The tap-junit options
+ * @returns {import('node:stream').Writable} The stream to write TAP into
+ */
 function tapJunit (args) {
-  const tap = new Parser()
-  const results = collect(tap)
+  const streams = []
+  const input = splitStreams(info => {
+    const parser = new Parser()
+    const stream = { ...collect(parser), info, final: null }
 
-  tap.on('complete', output => {
-    const xmlString = serialize(results, streamErrors(output), args)
+    parser.on('complete', final => { stream.final = final })
+    streams.push(stream)
+
+    return parser
+  })
+
+  // Every parser is ended (and complete) before the input finishes
+  input.on('finish', () => {
+    const result = report(streams)
+    const xmlString = serialize(result, args)
 
     // If an output is specified then let's write our results to it
     if (args.output) {
-      return writeOutput(args, xmlString, output.ok)
+      return writeOutput(args, xmlString, result.ok)
     }
 
     console.info(`${xmlString}${EOL}`)
-    reportResult(output.ok)
+    reportResult(result.ok)
   })
 
-  return tap
+  return input
 }
 
 export default tapJunit
