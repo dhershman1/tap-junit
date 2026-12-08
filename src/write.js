@@ -1,5 +1,5 @@
-const { mkdir, writeFile } = require('node:fs/promises')
-const path = require('node:path')
+import { mkdir, writeFile } from 'node:fs/promises'
+import path from 'node:path'
 
 /**
  * Writes content to a file, creating the directory (and any parents) if needed
@@ -15,4 +15,4 @@ function write (dir, fileName, content) {
     .then(() => writeFile(path.join(p, fileName), content))
 }
 
-module.exports = write
+export default write

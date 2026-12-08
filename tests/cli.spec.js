@@ -1,10 +1,12 @@
-const { describe, it } = require('node:test')
-const assert = require('node:assert/strict')
-const { existsSync, readFileSync, writeFileSync } = require('node:fs')
-const path = require('node:path')
+import { describe, it } from 'node:test'
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import path from 'node:path'
 
-const { FIXTURES, fixture, run, tap, tempDir } = require('./helpers')
-const { version } = require('../package.json')
+import { FIXTURES, fixture, run, tap, tempDir } from './helpers.js'
+
+const { version } = createRequire(import.meta.url)('../package.json')
 
 const PASSING = tap('TAP version 13', 'ok 1 a', 'ok 2 b', '1..2')
 const FAILING = tap('TAP version 13', 'ok 1 a', 'not ok 2 b', '1..2')

@@ -1,11 +1,14 @@
 #! /usr/bin/env node
 
 /* Modules */
-const { parseArgs } = require('node:util')
-const { createReadStream } = require('node:fs')
-const path = require('node:path')
-const { version } = require('../package.json')
-const parser = require('../src/index.js')
+import { parseArgs } from 'node:util'
+import { createReadStream } from 'node:fs'
+import { createRequire } from 'node:module'
+import path from 'node:path'
+import parser from '../src/index.js'
+
+// createRequire instead of a JSON import, which prints an ExperimentalWarning on some Node 22 releases
+const { version } = createRequire(import.meta.url)('../package.json')
 
 const options = {
   classname: { type: 'string', short: 'c' },

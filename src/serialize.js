@@ -1,5 +1,5 @@
-const { EOL } = require('node:os')
-const { element, render } = require('./xml')
+import { EOL } from 'node:os'
+import { element, render } from './xml.js'
 
 /**
  * Formats YAML diagnostics as readable, indented text
@@ -80,7 +80,7 @@ function formatDiagnostics (comments) {
  * @private
  * @param {Object} t The test result
  * @param {number} id The position of the test in the output
- * @returns {import('./xml').XmlElement}
+ * @returns {import('./xml.js').XmlElement}
  */
 function buildTestCase (t, id) {
   const children = []
@@ -111,7 +111,7 @@ const ERROR_NAMES = {
  * @private
  * @param {{ type: string, message: string }} err
  * @param {number} id The position of the test in the output
- * @returns {import('./xml').XmlElement}
+ * @returns {import('./xml.js').XmlElement}
  */
 function buildErrorCase (err, id) {
   return element('testcase', { name: ERROR_NAMES[err.type], id }, [
@@ -128,7 +128,7 @@ const countOf = (cases, name) => cases.filter(c => c.children.some(child => chil
  * @param {Object} options The tap-junit options
  * @returns {string}
  */
-module.exports = (results, errors, { suite = 'Tap-Junit', pretty = false, classname = 'Tap-Junit-Suite' }) => {
+export default function serialize (results, errors, { suite = 'Tap-Junit', pretty = false, classname = 'Tap-Junit-Suite' }) {
   const cases = [
     ...results.map((result, i) => buildTestCase(result, i + 1)),
     ...errors.map((err, i) => buildErrorCase(err, results.length + i + 1))

@@ -1,5 +1,5 @@
-const { EOL } = require('node:os')
-const { stripVTControlCharacters } = require('node:util')
+import { EOL } from 'node:os'
+import { stripVTControlCharacters } from 'node:util'
 
 const ESCAPES = {
   '&': '&amp;',
@@ -13,7 +13,7 @@ const ESCAPES = {
 
 // Characters that are not allowed anywhere in an XML 1.0 document
 // eslint-disable-next-line no-control-regex
-const INVALID_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g
+const INVALID_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g
 
 /**
  * Makes a string safe to put in an XML document
@@ -92,4 +92,4 @@ function render (root, { pretty = false, newline = EOL } = {}) {
   return `<?xml version="1.0"?>${nl}${renderElement(root, nl, indent, 0)}`
 }
 
-module.exports = { element, render }
+export { element, render }

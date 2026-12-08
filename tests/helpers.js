@@ -1,13 +1,13 @@
-const { spawnSync } = require('node:child_process')
-const { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } = require('node:fs')
-const { tmpdir } = require('node:os')
-const path = require('node:path')
-const assert = require('node:assert/strict')
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import assert from 'node:assert/strict'
 
-const ROOT = path.join(__dirname, '..')
+const ROOT = path.join(import.meta.dirname, '..')
 const BIN = path.join(ROOT, 'bin', 'tap-junit')
-const FIXTURES = path.join(__dirname, 'fixtures')
-const EXPECTED = path.join(__dirname, 'expected')
+const FIXTURES = path.join(import.meta.dirname, 'fixtures')
+const EXPECTED = path.join(import.meta.dirname, 'expected')
 
 /**
  * Runs the tap-junit CLI the same way a user would
@@ -86,9 +86,9 @@ function tempDir (t) {
  * Matches characters that are not allowed anywhere in an XML 1.0 document
  */
 // eslint-disable-next-line no-control-regex
-const INVALID_XML_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/
+const INVALID_XML_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/
 
-module.exports = {
+export {
   FIXTURES,
   INVALID_XML_CHARS,
   fixture,

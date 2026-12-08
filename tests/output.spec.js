@@ -1,9 +1,9 @@
-const { describe, it } = require('node:test')
-const assert = require('node:assert/strict')
-const { readdirSync } = require('node:fs')
-const path = require('node:path')
+import { describe, it } from 'node:test'
+import assert from 'node:assert/strict'
+import { readdirSync } from 'node:fs'
+import path from 'node:path'
 
-const { FIXTURES, INVALID_XML_CHARS, fixture, matchesExpected, run, tap } = require('./helpers')
+import { FIXTURES, INVALID_XML_CHARS, fixture, matchesExpected, run, tap } from './helpers.js'
 
 describe('fixtures', () => {
   for (const file of readdirSync(FIXTURES)) {

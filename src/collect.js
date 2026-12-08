@@ -131,4 +131,4 @@ function streamErrors (output) {
   return errors
 }
 
-module.exports = { collect, streamErrors }
+export { collect, streamErrors }

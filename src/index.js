@@ -1,11 +1,11 @@
 /* Modules */
-const { EOL } = require('node:os')
-const { Parser } = require('tap-parser')
-const path = require('node:path')
+import { EOL } from 'node:os'
+import { Parser } from 'tap-parser'
+import path from 'node:path'
 
-const { collect, streamErrors } = require('./collect')
-const serialize = require('./serialize')
-const write = require('./write')
+import { collect, streamErrors } from './collect.js'
+import serialize from './serialize.js'
+import write from './write.js'
 
 function sanitizeString (str = 'tap') {
   const { name } = path.parse(str)
@@ -76,4 +76,6 @@ function tapJunit (args) {
   return tap
 }
 
-module.exports = tapJunit
+export default tapJunit
+// Lets require('tap-junit') return the function itself (Node 22.12+), instead of { default: tapJunit }
+export { tapJunit as 'module.exports' }
