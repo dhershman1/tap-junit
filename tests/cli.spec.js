@@ -1,6 +1,6 @@
 const { describe, it } = require('node:test')
 const assert = require('node:assert/strict')
-const { existsSync, readFileSync } = require('node:fs')
+const { existsSync, readFileSync, writeFileSync } = require('node:fs')
 const path = require('node:path')
 
 const { FIXTURES, fixture, run, tap, tempDir } = require('./helpers')
@@ -18,6 +18,36 @@ describe('--version', () => {
       assert.equal(stdout.trim(), version)
     })
   }
+})
+
+describe('arguments', () => {
+  it('accepts --flag=value', t => {
+    const dir = tempDir(t)
+
+    run([`--output=${dir}`, '--name=results'], { input: PASSING })
+
+    assert.ok(existsSync(path.join(dir, 'results.xml')))
+  })
+
+  it('accepts grouped short flags', () => {
+    const { stdout } = run(['-pc', 'grouped'], { input: PASSING })
+
+    assert.match(stdout, /\n {2}<testsuite name="grouped"/)
+  })
+
+  it('exits 1 on an unknown flag', () => {
+    const { code, stderr } = run(['--outptu', 'dir'], { input: PASSING })
+
+    assert.equal(code, 1)
+    assert.match(stderr, /Tap-Junit: Unknown option '--outptu'/)
+  })
+
+  it('exits 1 when a flag is missing its value', () => {
+    const { code, stderr } = run(['-o'], { input: PASSING })
+
+    assert.equal(code, 1)
+    assert.match(stderr, /Tap-Junit: Option '-o, --output <value>' argument missing/)
+  })
 })
 
 describe('input', () => {
@@ -84,6 +114,17 @@ describe('--output and --name', () => {
     run(['-o', path.join(dir, 'out'), '-n', '../../evil'], { input: PASSING })
 
     assert.ok(existsSync(path.join(dir, 'out', 'evil.xml')))
+  })
+
+  it('-o pointing at an existing file exits 1 with an error', t => {
+    const file = path.join(tempDir(t), 'not-a-dir')
+
+    writeFileSync(file, '')
+
+    const { code, stderr } = run(['-o', file], { input: PASSING })
+
+    assert.equal(code, 1)
+    assert.match(stderr, /There was an error writing the output/)
   })
 
   it('writes the same XML to the file as to stdout', t => {
