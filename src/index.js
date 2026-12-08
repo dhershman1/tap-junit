@@ -1,7 +1,7 @@
 /* Modules */
-const { EOL } = require('os')
+const { EOL } = require('node:os')
 const { Parser } = require('tap-parser')
-const path = require('path')
+const path = require('node:path')
 
 const serialize = require('./serialize')
 const write = require('./write')
