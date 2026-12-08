@@ -69,7 +69,15 @@ describe('output', () => {
     assert.match(stdout, /<testsuite name="Tap-Junit-Suite" tests="4" skipped="2" failures="1" errors="0">/)
   })
 
-  it('uses the YAML message as the failure message', () => {
+  it('uses the YAML message as the failure message, with the other details as its text', () => {
+    const { stdout } = run([], {
+      input: tap('not ok 1 broken', '  ---', '  message: it broke', '  severity: error', '  at: file.js:3:1', '  ...', '1..1')
+    })
+
+    assert.match(stdout, /<failure message="it broke" type="error">at: file.js:3:1<\/failure>/)
+  })
+
+  it('leaves the failure text out when the message is the only detail', () => {
     const { stdout } = run([], {
       input: tap('not ok 1 broken', '  ---', '  message: it broke', '  severity: error', '  ...', '1..1')
     })
@@ -77,13 +85,41 @@ describe('output', () => {
     assert.match(stdout, /<failure message="it broke" type="error"\/>/)
   })
 
-  it('formats the YAML diagnostics as the message when there is no message', () => {
+  it('uses the node:test error as the failure message', () => {
+    const { stdout } = run([], {
+      input: tap('not ok 1 a', '  ---', '  error: |-', '    Expected 1', '    to be 2', '  code: ERR_ASSERTION', '  ...', '1..1')
+    })
+
+    assert.match(stdout, /<failure message="Expected 1&#10;to be 2" type="fail">code: ERR_ASSERTION<\/failure>/)
+  })
+
+  it('uses the test description as the failure message when the YAML has none (tape)', () => {
+    const { stdout } = run([], {
+      input: tap('not ok 1 should be equal', '  ---', '  operator: equal', '  expected: 2', '  actual: 1', '  ...', '1..1')
+    })
+
+    assert.match(stdout, /<failure message="should be equal" type="fail">operator: equal\nexpected: 2\nactual: 1<\/failure>/)
+  })
+
+  it('uses the test description as the failure message when there are no diagnostics', () => {
+    const { stdout } = run([], { input: tap('not ok 1 bare', '1..1') })
+
+    assert.match(stdout, /<failure message="bare" type="fail"\/>/)
+  })
+
+  it('does not use an empty message', () => {
+    const { stdout } = run([], { input: tap('not ok 1 a', '  ---', "  message: ''", '  error: real', '  ...', '1..1') })
+
+    assert.match(stdout, /<failure message="real" type="fail">message: <\/failure>/)
+  })
+
+  it('formats null values in the YAML diagnostics', () => {
     const { stdout, stderr } = run([], {
       input: tap('not ok 1 a', '  ---', '  found: null', '  wanted: 1', '  ...', '1..1')
     })
 
     assert.doesNotMatch(stderr, /TypeError/)
-    assert.match(stdout, /<failure message="found: null&#10;wanted: 1" type="fail"\/>/)
+    assert.match(stdout, /<failure message="a" type="fail">found: null\nwanted: 1<\/failure>/)
   })
 
   it('keeps the lines of multi line diagnostics, like stack traces', () => {
@@ -102,7 +138,7 @@ describe('output', () => {
       )
     })
 
-    assert.match(stdout, /message="operator: equal&#10;stack:&#10; {2}Error: nope&#10; {6}at one \(a.js:1:1\)&#10;&#10; {6}at two \(b.js:2:2\)"/)
+    assert.match(stdout, />operator: equal\nstack:\n {2}Error: nope\n {6}at one \(a.js:1:1\)\n\n {6}at two \(b.js:2:2\)<\/failure>/)
   })
 
   it('indents nested diagnostics and lists', () => {
@@ -110,15 +146,15 @@ describe('output', () => {
       input: tap('not ok 1 a', '  ---', '  data:', '    got: 1', '    list: [x, y]', '  at: here', '  ...', '1..1')
     })
 
-    assert.match(stdout, /message="data:&#10; {2}got: 1&#10; {2}list:&#10; {4}- x&#10; {4}- y&#10;at: here"/)
+    assert.match(stdout, />data:\n {2}got: 1\n {2}list:\n {4}- x\n {4}- y\nat: here<\/failure>/)
   })
 
   it('encodes whitespace in attributes so parsers keep it', () => {
     const { stdout } = run([], {
-      input: tap('not ok 1 a', '  ---', '  message: "line one\\n\\tline two\\r\\n"', '  ...', '1..1')
+      input: tap('not ok 1 a', '  ---', '  message: "line one\\n\\tline two\\r\\nline three"', '  ...', '1..1')
     })
 
-    assert.match(stdout, /message="line one&#10;&#9;line two&#13;&#10;"/)
+    assert.match(stdout, /message="line one&#10;&#9;line two&#13;&#10;line three"/)
   })
 
   it('removes terminal colour codes', () => {
@@ -192,7 +228,7 @@ describe('subtests', () => {
     })
 
     assert.match(stdout, /<testcase name="db &gt; reads" id="1"><failure/)
-    assert.match(stdout, /<testcase name="db" id="2"><failure message="[^"]*error: connection refused/)
+    assert.match(stdout, /<testcase name="db" id="2"><failure message="connection refused" type="fail">failureType: hookFailed<\/failure>/)
   })
 
   it('keeps a failing parent when none of its subtests failed', () => {
@@ -231,7 +267,7 @@ describe('comments', () => {
       input: tap('not ok 1 broken', '# (in test file x.bats, line 4)', "#   `false' failed", '#', 'ok 2 fine', '1..2')
     })
 
-    assert.match(stdout, /<testcase name="broken" id="1"><failure message="" type="fail">\(in test file x.bats, line 4\)\n {2}`false' failed<\/failure><\/testcase>/)
+    assert.match(stdout, /<testcase name="broken" id="1"><failure message="broken" type="fail">\(in test file x.bats, line 4\)\n {2}`false' failed<\/failure><\/testcase>/)
     assert.match(stdout, /<testcase name="fine" id="2"\/>/)
   })
 
@@ -247,7 +283,7 @@ describe('comments', () => {
   it('keeps bats diagnostics with the test that failed', () => {
     const { stdout } = run([], { input: fixture('bats-1.1.0.txt') })
 
-    assert.match(stdout, /name="assert_success - FAIL" id="2"><failure message="" type="fail">\(from function `assert_success'[^<]*foobar: command not found/)
+    assert.match(stdout, /name="assert_success - FAIL" id="2"><failure message="assert_success - FAIL" type="fail">\(from function `assert_success'[^<]*foobar: command not found/)
     assert.doesNotMatch(stdout, /<system-out>#\n/)
   })
 })
