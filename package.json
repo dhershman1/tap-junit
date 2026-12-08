@@ -1,6 +1,6 @@
 {
   "name": "tap-junit",
-  "version": "5.0.4",
+  "version": "6.0.0",
   "description": "Silly small, silly easy junit output formatter for tap.",
   "type": "module",
   "main": "src/index.js",
