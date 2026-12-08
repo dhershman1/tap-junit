@@ -41,22 +41,32 @@ function reason (directive) {
   return typeof directive === 'string' && directive !== '' ? directive : undefined
 }
 
+// Diagnostic keys that can be the failure message, in order of preference
+// message: tape, TAP spec examples and most producers, error: node:test
+const MESSAGE_KEYS = ['message', 'error']
+
 /**
- * Gathers information from the test object to build the attributes of the failure element
+ * Builds the failure element for a failing test
+ * Following JUnit, the message attribute is short (the assertion message) and the element's text
+ * holds the details (the rest of the YAML diagnostics, or diagnostic comments), shown as the
+ * "stacktrace" by tools like Jenkins
  * @function
  * @private
- * @param {Object} fail The failing test result
- * @returns {{ message: string, type: string }} The failure element attributes
+ * @param {Object} t The failing test result
+ * @returns {import('./xml.js').XmlElement}
  */
-function buildFailureAttrs (fail) {
-  if (!fail.diag) {
-    return { message: '', type: 'fail' }
-  }
+function buildFailure (t) {
+  const diag = t.diag ?? {}
+  const messageKey = MESSAGE_KEYS.find(key => diag[key] != null && String(diag[key]).trim() !== '')
+  // Without one, the test point's description is the assertion message (like t.equal's message in tape)
+  const message = messageKey ? String(diag[messageKey]).trim() : t.name
+  // severity is already the type, and the message is already in the attribute
+  const details = Object.fromEntries(
+    Object.entries(diag).filter(([key]) => key !== messageKey && key !== 'severity')
+  )
+  const body = t.diagnostics.length ? formatDiagnostics(t.diagnostics) : formatDiag(details)
 
-  return {
-    message: fail.diag.message || formatDiag(fail.diag),
-    type: fail.diag.severity || 'fail'
-  }
+  return element('failure', { message, type: diag.severity || 'fail' }, body)
 }
 
 /**
@@ -90,7 +100,7 @@ function buildTestCase (t, id) {
   } else if (!t.ok && t.todo) {
     children.push(element('skipped', { message: reason(t.todo) }))
   } else if (!t.ok) {
-    children.push(element('failure', buildFailureAttrs(t), formatDiagnostics(t.diagnostics)))
+    children.push(buildFailure(t))
   }
 
   if (t.comments) {
