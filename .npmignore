@@ -1,9 +1,0 @@
-node_modules/
-.gitignore
-Makefile
-.travis.yml
-.eslintrc.js
-exp.js
-output/
-.DS_Store
-.circleci/
