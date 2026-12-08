@@ -44,7 +44,7 @@
 </system-out>
     </testcase>
     <testcase name="Get All" id="13">
-      <failure message="" type="fail">(from function `test' in file test/functions.bash, line 4,
+      <failure message="Get All" type="fail">(from function `test' in file test/functions.bash, line 4,
  in test file test/smoke.bats, line 54)
   `test iofogctl get all' failed
 NAMESPACE

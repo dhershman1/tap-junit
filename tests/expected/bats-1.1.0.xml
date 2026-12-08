@@ -3,7 +3,7 @@
   <testsuite name="Tap-Junit-Suite" tests="5" skipped="1" failures="2" errors="0">
     <testcase name="assert_success - OK" id="1"/>
     <testcase name="assert_success - FAIL" id="2">
-      <failure message="" type="fail">(from function `assert_success' in file /opt/bats-helpers/bats-assert/src/assert.bash, line 114,
+      <failure message="assert_success - FAIL" type="fail">(from function `assert_success' in file /opt/bats-helpers/bats-assert/src/assert.bash, line 114,
  in test file ./tap-junit-issue-23.bats, line 14)
   `assert_success' failed with status 127
 
@@ -14,7 +14,7 @@ output : /opt/bats/libexec/bats-core/bats-exec-test: line 52: foobar: command no
     </testcase>
     <testcase name="assert_equal - OK" id="3"/>
     <testcase name="assert_equal - FAIL" id="4">
-      <failure message="" type="fail">(from function `assert_equal' in file /opt/bats-helpers/bats-assert/src/assert.bash, line 91,
+      <failure message="assert_equal - FAIL" type="fail">(from function `assert_equal' in file /opt/bats-helpers/bats-assert/src/assert.bash, line 91,
  in test file ./tap-junit-issue-23.bats, line 24)
   `assert_equal "${output}" "johndoe"' failed
 

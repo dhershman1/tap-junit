@@ -3,7 +3,24 @@
   <testsuite name="Tap-Junit-Suite" tests="5" skipped="2" failures="1" errors="0">
     <testcase name="math &gt; adds" id="1"/>
     <testcase name="math &gt; subtracts" id="2">
-      <failure message="type: test&#10;location: math.test.js:6:3&#10;failureType: testCodeFailure&#10;error:&#10;  Expected values to be strictly equal:&#10;&#10;  2 !== 1&#10;code: ERR_ASSERTION&#10;name: AssertionError&#10;expected: 1&#10;actual: 2&#10;operator: strictEqual&#10;stack:&#10;  TestContext.&lt;anonymous&gt; (math.test.js:6:32)&#10;  Test.runInAsyncScope (node:async_hooks:227:14)&#10;  Test.run (node:internal/test_runner/test:1402:25)&#10;  Suite.processPendingSubtests (node:internal/test_runner/test:974:18)&#10;  Test.postRun (node:internal/test_runner/test:1542:19)&#10;  Test.run (node:internal/test_runner/test:1467:12)&#10;  async Promise.all (index 0)&#10;  async Suite.run (node:internal/test_runner/test:1905:7)&#10;  async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)" type="fail"/>
+      <failure message="Expected values to be strictly equal:&#10;&#10;2 !== 1" type="fail">type: test
+location: math.test.js:6:3
+failureType: testCodeFailure
+code: ERR_ASSERTION
+name: AssertionError
+expected: 1
+actual: 2
+operator: strictEqual
+stack:
+  TestContext.&lt;anonymous&gt; (math.test.js:6:32)
+  Test.runInAsyncScope (node:async_hooks:227:14)
+  Test.run (node:internal/test_runner/test:1402:25)
+  Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+  Test.postRun (node:internal/test_runner/test:1542:19)
+  Test.run (node:internal/test_runner/test:1467:12)
+  async Promise.all (index 0)
+  async Suite.run (node:internal/test_runner/test:1905:7)
+  async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)</failure>
     </testcase>
     <testcase name="math &gt; nested &gt; multiplies" id="3"/>
     <testcase name="math &gt; nested &gt; is not ready yet" id="4">
