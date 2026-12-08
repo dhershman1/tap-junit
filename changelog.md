@@ -19,6 +19,10 @@
   - For programmatic use, the suite name option is now `suite` instead of `name`
 - Failing `# TODO` tests are now reported as `<skipped message="reason"/>` instead of `<failure>`, since TAP treats them as expected failures
 - The `failures` and `skipped` attributes are now counted from the test cases that are written. Previously tap-parser's counts were used, which also counted failing TODO and SKIP tests as failures
+- `<failure>` elements now follow the JUnit convention: a short `message` attribute, with the details as the element's text
+  - `message` is the YAML `message`, or node:test's `error`, or else the test's description so it is never empty anymore
+  - The text holds the rest of the YAML diagnostics
+  - For failures without YAML (bats, `Test::More`), the text holds the diagnostic comments
 - tap-junit now exits with code `1` when tests fail even when the XML is written to stdout (no `-o`)
   - This also covers a "Bail out!" and a TAP stream that ends early, with or without `-o`
   - The "Looks like some test suites failed" notice is now a single line on stderr, instead of an error with a stack trace
@@ -42,7 +46,7 @@
   - Other characters that are not allowed in XML are removed, and lone surrogates are replaced with `�`
   - Previously these were written as is, which made the whole file unreadable for XML parsers
 - Line breaks and tabs in attributes (like multi line failure messages) are now encoded as `&#10;`/`&#9;`, so XML parsers keep them instead of turning them into spaces
-- Failure messages built from YAML diagnostics now keep multi line values, so stack traces and diffs are readable in CI tools instead of being squashed onto one line
+- Failure details built from YAML diagnostics now keep multi line values, so stack traces and diffs are readable in CI tools instead of being squashed onto one line
   - Nested values and lists are now indented under their key (previously only the first nested line was), and there is no trailing space after keys
 - Crash when a YAML diagnostic block contained a `null` value (for example `found: null`)
 - `-i`/`--input` now works with absolute paths
