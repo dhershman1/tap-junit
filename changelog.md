@@ -76,6 +76,9 @@
   - Added fixtures for real tape output (passing, failing, skipped, crashed mid run) and `node --test` output with nested subtests
   - Covers CLI flags, file output, and exit codes
   - Removed the `tape` dev dependency
+- The `Dockerfile` now builds from the repo's source on Node 24 (Alpine), instead of installing an old published version (5.0.3) on Node 20
+  - Runs `node` directly as the entrypoint, so the exit code is passed through
+- Rewrote the README: an options table with defaults, exit codes, a TAP to JUnit mapping table, how comments are handled, programmatic use, Docker usage, and upgrade notes from v5
 
 ## v5.0.4
 
