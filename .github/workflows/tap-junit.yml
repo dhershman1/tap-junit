@@ -2,7 +2,7 @@ name: Tap-Junit
 
 on:
   push:
-    branches: [master, development]
+    branches: [master, development, 'release/**']
   pull_request:
     branches: [master, development]
 
@@ -26,7 +26,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Test
-        run: npm run ci
+        run: npm run test:cov
 
   lint:
     runs-on: ubuntu-latest
