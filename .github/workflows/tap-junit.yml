@@ -27,6 +27,16 @@ jobs:
         run: npm ci
       - name: Test
         run: npm run test:cov
+      - name: Check Coverage
+        run: npm run coverage
+      - name: Run Report
+        if: matrix.node-version == '24.x'
+        run: npm run report
+      - name: Upload Coverage
+        if: matrix.node-version == '24.x'
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
 
   lint:
     runs-on: ubuntu-latest
