@@ -133,12 +133,14 @@ const countOf = (cases, name) => cases.filter(c => c.children.some(child => chil
 
 /**
  * Builds the JUnit XML document
- * @param {Object[]} results The flat list of test results, from collect
- * @param {{ type: string, message: string }[]} errors Problems with the TAP stream itself, from streamErrors
+ * @param {Object} report The merged report, from collect's report
+ * @param {Object[]} report.results The flat list of test results
+ * @param {{ type: string, message: string }[]} report.errors Problems with the TAP streams themselves
+ * @param {string[]} report.output Anything in the input that is not TAP, written as the testsuite's system-out
  * @param {Object} options The tap-junit options
  * @returns {string}
  */
-export default function serialize (results, errors, { suite = 'Tap-Junit', pretty = false, classname = 'Tap-Junit-Suite' }) {
+export default function serialize ({ results, errors, output }, { suite = 'Tap-Junit', pretty = false, classname = 'Tap-Junit-Suite' }) {
   const cases = [
     ...results.map((result, i) => buildTestCase(result, i + 1)),
     ...errors.map((err, i) => buildErrorCase(err, results.length + i + 1))
@@ -146,6 +148,7 @@ export default function serialize (results, errors, { suite = 'Tap-Junit', prett
   // Count from what is written, tap-parser's fail count also includes failing TODO and SKIP tests
   const failures = countOf(cases, 'failure')
   const skipped = countOf(cases, 'skipped')
+  const systemOut = output.length ? [element('system-out', {}, output.join(''))] : []
 
   const root = element('testsuites', { tests: cases.length, name: suite, failures, errors: errors.length }, [
     element('testsuite', {
@@ -154,7 +157,7 @@ export default function serialize (results, errors, { suite = 'Tap-Junit', prett
       skipped,
       failures,
       errors: errors.length
-    }, cases)
+    }, [...cases, ...systemOut])
   ])
 
   return render(root, { pretty, newline: EOL })
