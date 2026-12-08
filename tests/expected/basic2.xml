@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<testsuites tests="4" name="Tap-Junit" failures="2">
-  <testsuite name="Tap-Junit-Suite" tests="4" skipped="0" failures="2">
+<testsuites tests="4" name="Tap-Junit" failures="2" errors="0">
+  <testsuite name="Tap-Junit-Suite" tests="4" skipped="0" failures="2" errors="0">
     <testcase name="Manual/about.md" id="1">
       <failure message="/tmp/lint/Manual/about.md 9 MD025/single-title/single-h1 Multiple top-level headings in the same document [Context  &quot;# About this manual&quot;]" type="fail"/>
     </testcase>

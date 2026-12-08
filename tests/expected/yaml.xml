@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<testsuites tests="9" name="Tap-Junit" failures="2">
-  <testsuite name="Tap-Junit-Suite" tests="9" skipped="0" failures="2">
+<testsuites tests="9" name="Tap-Junit" failures="2" errors="0">
+  <testsuite name="Tap-Junit-Suite" tests="9" skipped="0" failures="2" errors="0">
     <testcase name="/mnt/.gitlab-ci.yml" id="1"/>
     <testcase name="/mnt/conf/values/secrets.staging.yaml" id="2"/>
     <testcase name="/mnt/conf/values/secrets.production.yaml" id="3"/>

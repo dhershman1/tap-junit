@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<testsuites tests="1" name="Tap-Junit" failures="0">
-  <testsuite name="Tap-Junit-Suite" tests="1" skipped="0" failures="0">
+<testsuites tests="1" name="Tap-Junit" failures="0" errors="0">
+  <testsuite name="Tap-Junit-Suite" tests="1" skipped="0" failures="0" errors="0">
     <testcase name="should be deeply equivalent" id="1">
       <system-out># a + b = ab
 </system-out>

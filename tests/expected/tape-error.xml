@@ -1,9 +1,12 @@
 <?xml version="1.0"?>
-<testsuites tests="1" name="Tap-Junit" failures="0">
-  <testsuite name="Tap-Junit-Suite" tests="1" skipped="0" failures="0">
+<testsuites tests="2" name="Tap-Junit" failures="0" errors="1">
+  <testsuite name="Tap-Junit-Suite" tests="2" skipped="0" failures="0" errors="1">
     <testcase name="should be truthy" id="1">
       <system-out># good test
 </system-out>
+    </testcase>
+    <testcase name="Invalid TAP stream" id="2">
+      <error message="no plan" type="tap-error"/>
     </testcase>
   </testsuite>
 </testsuites>

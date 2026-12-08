@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<testsuites tests="6" name="Tap-Junit" failures="0">
-  <testsuite name="Tap-Junit-Suite" tests="6" skipped="0" failures="0">
+<testsuites tests="6" name="Tap-Junit" failures="0" errors="0">
+  <testsuite name="Tap-Junit-Suite" tests="6" skipped="0" failures="0" errors="0">
     <testcase name="Package @scope/package is using registered runtime dependency @angular/core" id="1">
       <system-out># @scope/package
 </system-out>
