@@ -38,6 +38,8 @@
   - Comments after a failing test without a YAML block (how bats and Perl's `Test::More` report failures) are now that test's diagnostics, written as the text of its `<failure>` element. Previously they were lost, or attached to the next test
   - Every comment line before a test is now kept in its `system-out`
   - `# Subtest:` headers are no longer recorded as comments
+- Input without any TAP (empty, or only other output) is now reported as an `Invalid TAP stream` error with the message `no TAP input`, and exits with code `1`
+- For programmatic use, the returned stream is now a plain writable stream, not a tap-parser `Parser`, so it no longer emits tap-parser's events
 
 ### Fixed
 
@@ -54,6 +56,11 @@
 - The `# failed N of M tests` summary comment is now ignored when either number has more than one digit, instead of being recorded as the next test's `system-out`
 - Skipped tests now include their reason, as `<skipped message="reason"/>`
 - Removed an unreachable code path for `operator` failures, which would have produced an invalid `<type>` element
+- Several TAP streams joined together (like `cat a.tap b.tap | tap-junit`) are now merged into one report. Previously everything after the first stream was silently dropped, so its failures were lost and the run could pass
+- Characters that take more than one byte (accents, CJK, emoji) are no longer garbled into `�` when they are split between two chunks of input, which could happen at random in large outputs
+- `-n`/`--name` now keeps letters in any language (`-n résultats` writes `résultats.xml` instead of `rsultats.xml`), and falls back to `tap.xml` when nothing usable is left
+- A YAML block that can't be parsed after a failing test is now kept as plain text in its `<failure>`, instead of being dropped
+- Subtest results that came before a `Bail out!` inside the subtest are no longer dropped
 
 ### Improved
 
@@ -61,9 +68,11 @@
   - Removed `minimist` in favour of Node's built in `util.parseArgs`
   - Removed `xmlbuilder2` in favour of a small built in XML writer (`src/xml.js`). Output is byte for byte identical (the output changes in this release come from the fixes above)
 - Writing the output file now uses `fs/promises` `mkdir({ recursive: true })` instead of a hand rolled recursive callback
+- Output that is not TAP (like logging from the tests) is now kept in the `<testsuite>`'s `<system-out>`, instead of being dropped
+- The reason of a skip all plan (`1..0 # SKIP no database`) is now kept in the `<testsuite>`'s `<system-out>`, as `All tests skipped: no database`
 
 ### Chore
-
+Updated: non-tape expected with leaking comment
 - Bumped `tap-parser` to `18.3.4`
 - Replaced `standard` with `eslint` + `neostandard` (flat config); linting now covers `bin/` and `tests/` too, not just `src/`
 - Removed the `cross-env` and `npm-run-all` dev dependencies; scripts now call `node bin/tap-junit` directly
