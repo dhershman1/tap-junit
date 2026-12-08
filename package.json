@@ -22,7 +22,9 @@
     "prepack": "npm run lint && npm test",
     "lint": "eslint",
     "test": "node --test \"tests/*.spec.js\"",
-    "test:cov": "c8 node --test \"tests/*.spec.js\""
+    "test:cov": "c8 node --test \"tests/*.spec.js\"",
+    "coverage": "c8 check-coverage --lines 90 --branches 90 --functions 90 --statements 90",
+    "report": "c8 report --reporter=text-lcov > coverage.lcov"
   },
   "repository": {
     "type": "git",

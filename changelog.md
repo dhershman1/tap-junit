@@ -77,6 +77,7 @@ Updated: non-tape expected with leaking comment
 - Replaced `standard` with `eslint` + `neostandard` (flat config); linting now covers `bin/` and `tests/` too, not just `src/`
 - Removed the `cross-env` and `npm-run-all` dev dependencies; scripts now call `node bin/tap-junit` directly
 - CI now runs on Node 22.12.0 (the minimum supported), the latest 22.x and 24.x with current GitHub Actions, uses npm caching, and runs the test suite with coverage
+- Coverage is now uploaded to [Codecov](https://codecov.io/gh/dhershman1/tap-junit) from CI (Node 24), and CI fails if coverage drops below 90%
 - Added a `files` whitelist to `package.json` (removed `.npmignore`) so the tests, fixtures, Dockerfile and `.github` folder are no longer published to npm
 - Simplified `.gitattributes` to normalize every text file to LF
 - `npm audit fix` for dev dependency advisories
