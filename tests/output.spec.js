@@ -24,10 +24,11 @@ describe('output', () => {
     assert.equal(stdout.trim().split('\n').length, 1)
   })
 
-  it('writes an empty testsuite when there are no tests', () => {
-    const { stdout } = run(['-p'], { input: tap('1..0') })
+  it('writes an empty testsuite when there are no tests (1..0)', () => {
+    const { code, stdout } = run(['-p'], { input: tap('1..0') })
 
-    assert.match(stdout, /\n {2}<testsuite name="Tap-Junit-Suite" tests="0" skipped="0" failures="0" errors="0"\/>\n/)
+    assert.equal(code, 0)
+    assert.match(stdout, /\n {2}<testsuite name="Tap-Junit-Suite" tests="0" skipped="0" failures="0" errors="0">\n {4}<system-out>All tests skipped\n<\/system-out>\n {2}<\/testsuite>\n/)
   })
 
   it('escapes XML special characters', () => {
