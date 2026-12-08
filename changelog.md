@@ -10,12 +10,30 @@
   - Flags that need a value (`-o`, `-n`, `-s`, `-c`, `-i`) now error if the value is missing, instead of being treated as `true`
   - Positional arguments are no longer allowed, so pass input files with `-i`/`--input`
   - `-p`/`--pretty` and `-v`/`--version` no longer accept a value
+- `-n`/`--name` now only sets the output file name, and `-s`/`--suite` now sets the `<testsuites name>` (as the README always said). Previously `-s` did nothing and `-n` was also used as the suite name
+  - For programmatic use, the suite name option is now `suite` instead of `name`
+- Failing `# TODO` tests are now reported as `<skipped message="reason"/>` instead of `<failure>`, since TAP treats them as expected failures
+- The `failures` and `skipped` attributes are now counted from the test cases that are written. Previously tap-parser's counts were used, which also counted failing TODO and SKIP tests as failures
+
+### Fixed
+
+- Output is now always valid XML 1.0
+  - Terminal escape sequences (like ANSI colours) are removed, so `\u001b[32mgreen\u001b[0m` becomes `green`
+  - Other characters that are not allowed in XML are removed, and lone surrogates are replaced with `�`
+  - Previously these were written as is, which made the whole file unreadable for XML parsers
+- Line breaks and tabs in attributes (like multi line failure messages) are now encoded as `&#10;`/`&#9;`, so XML parsers keep them instead of turning them into spaces
+- Crash when a YAML diagnostic block contained a `null` value (for example `found: null`)
+- `-i`/`--input` now works with absolute paths
+- A missing or unreadable `-i`/`--input` file now prints a readable error and exits with code `1`, instead of an unhandled stream error
+- The `# failed N of M tests` summary comment is now ignored when either number has more than one digit, instead of being recorded as the next test's `system-out`
+- Skipped tests now include their reason, as `<skipped message="reason"/>`
+- Removed an unreachable code path for `operator` failures, which would have produced an invalid `<type>` element
 
 ### Improved
 
 - Cut the runtime dependencies from 3 to 1. A fresh install of tap-junit went from 13 packages (7.1 MB) to 6 (2.2 MB)
   - Removed `minimist` in favour of Node's built in `util.parseArgs`
-  - Removed `xmlbuilder2` in favour of a small built in XML writer (`src/xml.js`). Output is byte for byte identical
+  - Removed `xmlbuilder2` in favour of a small built in XML writer (`src/xml.js`). Output is byte for byte identical (the output changes in this release come from the fixes above)
 - Writing the output file now uses `fs/promises` `mkdir({ recursive: true })` instead of a hand rolled recursive callback
 
 ### Chore
