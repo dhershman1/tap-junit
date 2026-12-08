@@ -31,7 +31,11 @@ try {
 if (parsedArgs.version) {
   console.log(version)
 } else if (parsedArgs.input) {
-  createReadStream(path.join(process.cwd(), parsedArgs.input))
+  createReadStream(path.resolve(parsedArgs.input))
+    .on('error', err => {
+      console.error(`Tap-Junit: Unable to read the input file: ${err.message}`)
+      process.exit(1)
+    })
     .pipe(parser(parsedArgs))
 } else {
   process.stdin
