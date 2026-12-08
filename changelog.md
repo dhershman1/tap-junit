@@ -72,7 +72,6 @@
 - The reason of a skip all plan (`1..0 # SKIP no database`) is now kept in the `<testsuite>`'s `<system-out>`, as `All tests skipped: no database`
 
 ### Chore
-Updated: non-tape expected with leaking comment
 - Bumped `tap-parser` to `18.3.4`
 - Replaced `standard` with `eslint` + `neostandard` (flat config); linting now covers `bin/` and `tests/` too, not just `src/`
 - Removed the `cross-env` and `npm-run-all` dev dependencies; scripts now call `node bin/tap-junit` directly
