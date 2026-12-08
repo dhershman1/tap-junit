@@ -64,7 +64,7 @@ function tapJunit (args) {
 
   tap.on('comment', res => {
     // We don't want the failed tests count/message at the end so make sure we strip that out
-    if (/failed \d of \d+ tests/.test(res)) {
+    if (/failed \d+ of \d+ tests/.test(res)) {
       return
     }
 
@@ -72,7 +72,7 @@ function tapJunit (args) {
   })
 
   tap.on('complete', output => {
-    const xmlString = serialize(testCases, output, args)
+    const xmlString = serialize(testCases, args)
 
     // If an output is specified then let's write our results to it
     if (args.output) {
