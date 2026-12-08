@@ -14,24 +14,10 @@
     "node": ">=22"
   },
   "scripts": {
-    "prepack": "npm run lint && npm run ci",
+    "prepack": "npm run lint && npm test",
     "lint": "eslint",
-    "test": "tape tests/pass.js | node bin/tap-junit -o output/test -n pass -s suite-name -p",
-    "ci": "npm test && npm run ci:input && npm run ci:zero && npm run ci:nontape && npm run ci:nooutput && npm run ci:skip && npm run ci:jtap",
-    "ci:input": "node bin/tap-junit --output output --name api.xuni --suite api-test --input tests/non-tape.tap",
-    "ci:zero": "tape tests/pass.js | node bin/tap-junit > output/pass-zero.xml",
-    "ci:nontape": "node bin/tap-junit --output output/test --name nontape.xml < tests/non-tape.tap",
-    "ci:nooutput": "tape tests/pass.js | node bin/tap-junit",
-    "ci:skip": "tape tests/skip.js | node bin/tap-junit -o output/test -n skip",
-    "ci:jtap": "node bin/tap-junit -o output -n dependencies.xml -i tests/j-tap.tap -c jenkins-deps",
-    "test:ava": "node bin/tap-junit --output output --name ava.xml --suite ava --input tests/ava.tap -p",
-    "test:tapx": "node bin/tap-junit -i tests/tapX.tap -o output/test -n tapx",
-    "test:bat": "node bin/tap-junit -i tests/bats-1.0.0.txt -o output/test -n bat -p",
-    "test:basic": "node bin/tap-junit -i tests/basic.tap -o output/test -n basic -p",
-    "test:basic2": "node bin/tap-junit -i tests/basic2.tap -o output/test -n basic2 -p",
-    "test:fail": "tape tests/fail.js | node bin/tap-junit --output output/test -n failure -p",
-    "test:err": "tape tests/error.js | node bin/tap-junit --output output/test",
-    "test:yaml": "node bin/tap-junit -o output/test -n yaml < tests/yaml.tap"
+    "test": "node --test \"tests/*.spec.js\"",
+    "test:cov": "c8 node --test \"tests/*.spec.js\""
   },
   "repository": {
     "type": "git",
@@ -58,8 +44,8 @@
     "xmlbuilder2": "3.1.1"
   },
   "devDependencies": {
+    "c8": "12.0.0",
     "eslint": "10.16.0",
-    "neostandard": "0.14.2",
-    "tape": "5.9.0"
+    "neostandard": "0.14.2"
   }
 }
