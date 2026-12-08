@@ -3,6 +3,8 @@
   <testsuite name="Tap-Junit-Suite" tests="2" skipped="0" failures="0" errors="0">
     <testcase name="testFoo.js - Do stuff with stuff" id="1"/>
     <testcase name="testFoo.js - Do more stuff" id="2"/>
+    <system-out>leaking comment from test initialization
+</system-out>
   </testsuite>
 </testsuites>
 
