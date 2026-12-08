@@ -2,3 +2,4 @@ node_modules/
 img/
 output/
 exp.js
+coverage/
