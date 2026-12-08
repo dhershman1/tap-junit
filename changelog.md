@@ -14,6 +14,21 @@
   - For programmatic use, the suite name option is now `suite` instead of `name`
 - Failing `# TODO` tests are now reported as `<skipped message="reason"/>` instead of `<failure>`, since TAP treats them as expected failures
 - The `failures` and `skipped` attributes are now counted from the test cases that are written. Previously tap-parser's counts were used, which also counted failing TODO and SKIP tests as failures
+- tap-junit now exits with code `1` when tests fail even when the XML is written to stdout (no `-o`)
+  - This also covers a "Bail out!" and a TAP stream that ends early, with or without `-o`
+  - The "Looks like some test suites failed" notice is now a single line on stderr, instead of an error with a stack trace
+- Subtests are now included, flattened into the one `<testsuite>` (previously only the parent's result was kept)
+  - Each subtest is named by its full path, for example `math > nested > multiplies`
+  - A parent result is left out when it only summarises its subtests, so failures are not counted twice. It is kept when it has its own error (like a failing `before` hook in `node:test`) or when none of its subtests failed
+  - Testcase `id`s are now the position of the test in the output (1, 2, 3...), since TAP numbers restart in every subtest
+- Problems with the TAP stream itself are now reported as a testcase with an `<error>` element, so CI tools show them
+  - `Bail out!` becomes `<testcase name="Bail out!"><error message="reason" type="bailout"/></testcase>`
+  - A stream that ends early (no plan, usually a crashed test run) or has the wrong number of tests becomes `<testcase name="Invalid TAP stream"><error message="no plan" type="tap-error"/></testcase>`
+  - `<testsuites>` and `<testsuite>` now have an `errors` attribute with the count
+- Comment handling now works for TAP in general, not only tape
+  - Comments after a failing test without a YAML block (how bats and Perl's `Test::More` report failures) are now that test's diagnostics, written as the text of its `<failure>` element. Previously they were lost, or attached to the next test
+  - Every comment line before a test is now kept in its `system-out`
+  - `# Subtest:` headers are no longer recorded as comments
 
 ### Fixed
 
@@ -22,6 +37,8 @@
   - Other characters that are not allowed in XML are removed, and lone surrogates are replaced with `�`
   - Previously these were written as is, which made the whole file unreadable for XML parsers
 - Line breaks and tabs in attributes (like multi line failure messages) are now encoded as `&#10;`/`&#9;`, so XML parsers keep them instead of turning them into spaces
+- Failure messages built from YAML diagnostics now keep multi line values, so stack traces and diffs are readable in CI tools instead of being squashed onto one line
+  - Nested values and lists are now indented under their key (previously only the first nested line was), and there is no trailing space after keys
 - Crash when a YAML diagnostic block contained a `null` value (for example `found: null`)
 - `-i`/`--input` now works with absolute paths
 - A missing or unreadable `-i`/`--input` file now prints a readable error and exits with code `1`, instead of an unhandled stream error
