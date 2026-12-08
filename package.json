@@ -26,7 +26,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/dhershman1/tap-junit.git"
+    "url": "git+https://github.com/dhershman1/tap-junit.git"
   },
   "keywords": [
     "test",
