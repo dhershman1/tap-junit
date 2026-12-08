@@ -65,13 +65,13 @@ describe('input', () => {
     assert.match(stdout, /simple comparison - successful/)
   })
 
-  it('-i reads a file given as an absolute path', { todo: 'path.join(cwd, input) breaks absolute paths' }, () => {
+  it('-i reads a file given as an absolute path', () => {
     const { stdout } = run(['-i', path.join(FIXTURES, 'bat.txt')])
 
     assert.match(stdout, /simple comparison - successful/)
   })
 
-  it('-i with a missing file exits 1 with a readable error', { todo: 'stream error is unhandled' }, () => {
+  it('-i with a missing file exits 1 with a readable error', () => {
     const { code, stderr } = run(['-i', 'does-not-exist.tap'])
 
     assert.equal(code, 1)
@@ -151,13 +151,21 @@ describe('naming', () => {
     assert.match(stdout, /<testsuite name="my-classname"/)
   })
 
-  it('-s sets the testsuites name', { todo: '-s is parsed but never used' }, () => {
+  it('-s sets the testsuites name', () => {
     const { stdout } = run(['-s', 'my-suite'], { input: PASSING })
 
     assert.match(stdout, /<testsuites [^>]*name="my-suite"/)
   })
 
-  it('-n only names the file, not the testsuites element', { todo: '-n is used as the testsuites name' }, t => {
+  it('-s does not change the file name', t => {
+    const dir = tempDir(t)
+
+    run(['-o', dir, '-s', 'my-suite'], { input: PASSING })
+
+    assert.match(readFileSync(path.join(dir, 'tap.xml'), 'utf8'), /<testsuites [^>]*name="my-suite"/)
+  })
+
+  it('-n only names the file, not the testsuites element', t => {
     const dir = tempDir(t)
 
     run(['-o', dir, '-n', 'results'], { input: PASSING })
