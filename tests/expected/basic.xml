@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<testsuites tests="4" name="Tap-Junit" failures="2">
+  <testsuite name="Tap-Junit-Suite" tests="4" skipped="0" failures="2">
+    <testcase name="Input file opened" id="1"/>
+    <testcase name="First line of the input valid" id="2">
+      <failure message="First line invalid" type="fail"/>
+    </testcase>
+    <testcase name="Read the rest of the file" id="3"/>
+    <testcase name="Summarized correctly" id="4">
+      <failure message="Not written yet" type="todo"/>
+    </testcase>
+  </testsuite>
+</testsuites>
+

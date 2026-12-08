@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<testsuites tests="9" name="Tap-Junit" failures="2">
+  <testsuite name="Tap-Junit-Suite" tests="9" skipped="0" failures="2">
+    <testcase name="/mnt/.gitlab-ci.yml" id="1"/>
+    <testcase name="/mnt/conf/values/secrets.staging.yaml" id="2"/>
+    <testcase name="/mnt/conf/values/secrets.production.yaml" id="3"/>
+    <testcase name="/mnt/conf/values/frontend.review.yaml" id="4"/>
+    <testcase name="/mnt/charts/grid-api/templates/secrets.yaml" id="5">
+      <failure message="/mnt/charts/grid-api/templates/hook_jobs.yaml\n  1 1       warning  missing document start &quot;---&quot;  (document-start)\n  1 3       error    syntax error  expected the node content, but found '-' (syntax)\n  5 44      warning  too many spaces inside braces  (braces)\n  6 28      warning  too many spaces inside braces  (braces)\n" type="fail"/>
+    </testcase>
+    <testcase name="/mnt/charts/grid-api/templates/configmap.yaml" id="6">
+      <failure message="/mnt/charts/grid-api/templates/configmap.yaml\n  1 1       warning  missing document start &quot;---&quot;  (document-start)\n  4 11      warning  too many spaces inside braces  (braces)\n  4 41      warning  too many spaces inside braces  (braces)\n  7 1       error    syntax error  could not find expected ' ' (syntax)\n" type="fail"/>
+    </testcase>
+    <testcase name="/mnt/charts/grid-api/Chart.yaml" id="7"/>
+    <testcase name="/mnt/charts/grid-api/values.yaml" id="8"/>
+    <testcase name="/mnt/mkdocs.yml" id="9"/>
+  </testsuite>
+</testsuites>
+

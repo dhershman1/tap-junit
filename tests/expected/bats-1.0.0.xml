@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<testsuites tests="18" name="Tap-Junit" failures="1">
+  <testsuite name="Tap-Junit-Suite" tests="18" skipped="0" failures="1">
+    <testcase name="Help" id="1"/>
+    <testcase name="Help w/o flag" id="2"/>
+    <testcase name="create Help" id="3">
+      <system-out># Cool
+</system-out>
+    </testcase>
+    <testcase name="delete Help" id="4">
+      <system-out># Cool
+</system-out>
+    </testcase>
+    <testcase name="deploy Help" id="5">
+      <system-out># Cool
+</system-out>
+    </testcase>
+    <testcase name="describe Help" id="6">
+      <system-out># Cool
+</system-out>
+    </testcase>
+    <testcase name="connect Help" id="7">
+      <system-out># Cool
+</system-out>
+    </testcase>
+    <testcase name="disconnect Help" id="8">
+      <system-out># Cool
+</system-out>
+    </testcase>
+    <testcase name="legacy Help" id="9">
+      <system-out># Cool
+</system-out>
+    </testcase>
+    <testcase name="logs Help" id="10">
+      <system-out># Cool
+</system-out>
+    </testcase>
+    <testcase name="get Help" id="11">
+      <system-out># Cool
+</system-out>
+    </testcase>
+    <testcase name="version" id="12">
+      <system-out># Cool
+</system-out>
+    </testcase>
+    <testcase name="Get All" id="13">
+      <failure message="" type="fail"/>
+      <system-out># Cool
+</system-out>
+    </testcase>
+    <testcase name="Get Namespaces" id="14">
+      <system-out># �[38;5;1m✘ Post http://0.0.0.0:51121/api/v3/user/login: dial tcp 0.0.0.0:51121: connect: connection refused�[0m
+</system-out>
+    </testcase>
+    <testcase name="Get Controllers" id="15">
+      <system-out># �[38;5;1m✘ Post http://0.0.0.0:51121/api/v3/user/login: dial tcp 0.0.0.0:51121: connect: connection refused�[0m
+</system-out>
+    </testcase>
+    <testcase name="Get Agents" id="16">
+      <system-out># �[38;5;1m✘ Post http://0.0.0.0:51121/api/v3/user/login: dial tcp 0.0.0.0:51121: connect: connection refused�[0m
+</system-out>
+    </testcase>
+    <testcase name="create namespace" id="17">
+      <system-out># �[38;5;1m✘ Post http://0.0.0.0:51121/api/v3/user/login: dial tcp 0.0.0.0:51121: connect: connection refused�[0m
+</system-out>
+    </testcase>
+    <testcase name="delete namespace" id="18">
+      <system-out># �[38;5;1m✘ Post http://0.0.0.0:51121/api/v3/user/login: dial tcp 0.0.0.0:51121: connect: connection refused�[0m
+</system-out>
+    </testcase>
+  </testsuite>
+</testsuites>
+

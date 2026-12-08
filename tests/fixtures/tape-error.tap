@@ -1,0 +1,4 @@
+TAP version 13
+# good test
+ok 1 should be truthy
+# bad test

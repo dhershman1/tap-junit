@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<testsuites tests="1" name="Tap-Junit" failures="1">
+  <testsuite name="Tap-Junit-Suite" tests="1" skipped="0" failures="1">
+    <testcase name="should be truthy" id="1">
+      <system-out># good test
+</system-out>
+    </testcase>
+  </testsuite>
+</testsuites>
+

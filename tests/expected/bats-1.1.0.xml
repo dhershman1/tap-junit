@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<testsuites tests="5" name="Tap-Junit" failures="2">
+  <testsuite name="Tap-Junit-Suite" tests="5" skipped="1" failures="2">
+    <testcase name="assert_success - OK" id="1"/>
+    <testcase name="assert_success - FAIL" id="2">
+      <failure message="" type="fail"/>
+    </testcase>
+    <testcase name="assert_equal - OK" id="3">
+      <system-out>#
+</system-out>
+    </testcase>
+    <testcase name="assert_equal - FAIL" id="4">
+      <failure message="" type="fail"/>
+      <system-out>#
+</system-out>
+    </testcase>
+    <testcase name="skip" id="5">
+      <skipped/>
+      <system-out>#
+</system-out>
+    </testcase>
+  </testsuite>
+</testsuites>
+

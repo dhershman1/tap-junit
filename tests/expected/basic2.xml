@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<testsuites tests="4" name="Tap-Junit" failures="2">
+  <testsuite name="Tap-Junit-Suite" tests="4" skipped="0" failures="2">
+    <testcase name="Manual/about.md" id="1">
+      <failure message="/tmp/lint/Manual/about.md 9 MD025/single-title/single-h1 Multiple top-level headings in the same document [Context  &quot;# About this manual&quot;]" type="fail"/>
+    </testcase>
+    <testcase name="Manual/welcome.md" id="2"/>
+    <testcase name="Media/README.md" id="3"/>
+    <testcase name="README.md" id="4">
+      <failure message="/tmp/lint/README.md 4 MD025/single-title/single-h1 Multiple top-level headings in the same document [Context  &quot;# Getting Started&quot;]\n/tmp/lint/README.md 11 MD025/single-title/single-h1 Multiple top-level headings in the same document [Context  &quot;# Build and Test&quot;]\n/tmp/lint/README.md 17 MD025/single-title/single-h1 Multiple top-level headings in the same document [Context  &quot;# Contribute&quot;]" type="fail"/>
+    </testcase>
+  </testsuite>
+</testsuites>
+
