@@ -24,7 +24,7 @@ Tests use the built in `node:test` runner and live in `tests/*.spec.js`:
 ## Developing
 
 - Please stick to the [neostandard](https://github.com/neostandard/neostandard) style, `npm run lint` will check it for you
-- This lib is written in modern JavaScript (CommonJS) for Node.js 22 and newer
+- This lib is written in modern JavaScript (ES modules) for Node.js 22.12 and newer, please use `.js` extensions on relative imports
 - Make sure all current and new units tests are fully passing
 - Please try to keep the flow consistent to what is already present
 
