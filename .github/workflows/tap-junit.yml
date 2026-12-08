@@ -51,3 +51,22 @@ jobs:
         run: npm ci
       - name: Lint
         run: npm run lint
+
+  # The one check to require in the repo's ruleset, so changing the test matrix never needs a
+  # ruleset change. It always runs, since a skipped job would count as passing a required check
+  ci-passed:
+    if: always()
+    needs: [test, lint]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "A required job did not pass"
+              exit 1
+            fi
+          done
