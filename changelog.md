@@ -4,7 +4,12 @@
 
 ### BREAKING CHANGES
 
-- Node.js 22 or newer is now required (`engines` field added). Node 18 and 20 are end of life
+- Node.js 22.12 or newer is now required
+- tap-junit is now an ES module
+  - The CLI works the same, including running `./node_modules/tap-junit/bin/tap-junit` directly
+  - `import tapJunit from 'tap-junit'` works as before
+  - `require('tap-junit')` still returns the function itself on Node 22.12+ (on 22.12 itself, Node prints a one time `ExperimentalWarning`). It does not work on Node 22.0 to 22.11
+  - Added an `exports` map, so only the main entry and `tap-junit/package.json` can be imported. Deep imports like `tap-junit/src/serialize.js` are no longer possible
 - Command line arguments are now parsed strictly
   - Unknown flags (like a typo of `--output`) now print an error and exit with code `1` instead of being silently ignored
   - Flags that need a value (`-o`, `-n`, `-s`, `-c`, `-i`) now error if the value is missing, instead of being treated as `true`
@@ -58,7 +63,7 @@
 - Bumped `tap-parser` to `18.3.4`
 - Replaced `standard` with `eslint` + `neostandard` (flat config); linting now covers `bin/` and `tests/` too, not just `src/`
 - Removed the `cross-env` and `npm-run-all` dev dependencies; scripts now call `node bin/tap-junit` directly
-- CI now runs on Node 22/24 with current GitHub Actions, uses npm caching, runs the test suite with coverage, and also runs on pushes to `release/**` branches
+- CI now runs on Node 22.12.0 (the minimum supported), the latest 22.x and 24.x with current GitHub Actions, uses npm caching, and runs the test suite with coverage
 - Added a `files` whitelist to `package.json` (removed `.npmignore`) so the tests, fixtures, Dockerfile and `.github` folder are no longer published to npm
 - Simplified `.gitattributes` to normalize every text file to LF
 - `npm audit fix` for dev dependency advisories
