@@ -10,10 +10,15 @@
 
 - Replaced `standard` with `eslint` + `neostandard` (flat config); linting now covers `bin/` and `tests/` too, not just `src/`
 - Removed the `cross-env` and `npm-run-all` dev dependencies; scripts now call `node bin/tap-junit` directly
-- CI now runs on Node 22/24 with current GitHub Actions, uses npm caching, and runs the full `ci` script instead of only `npm test`
+- CI now runs on Node 22/24 with current GitHub Actions, uses npm caching, runs the test suite with coverage, and also runs on pushes to `release/**` branches
 - Added a `files` whitelist to `package.json` (removed `.npmignore`) so the tests, fixtures, Dockerfile and `.github` folder are no longer published to npm
 - Simplified `.gitattributes` to normalize every text file to LF
 - `npm audit fix` for dev dependency advisories
+- Replaced the `tape` + manual CLI script runs with a real `node:test` suite that asserts on the generated XML
+  - Every TAP fixture (now in `tests/fixtures`) is checked against an expected XML file in `tests/expected`
+  - Added fixtures for real tape output (passing, failing, skipped, crashed mid run) and `node --test` output with nested subtests
+  - Covers CLI flags, file output, and exit codes
+  - Removed the `tape` dev dependency
 
 ## v5.0.4
 
