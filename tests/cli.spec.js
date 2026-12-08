@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 
@@ -117,6 +117,26 @@ describe('--output and --name', () => {
 
     assert.ok(existsSync(path.join(dir, 'out', 'evil.xml')))
   })
+
+  for (const [name, file] of [
+    ['', 'tap.xml'],
+    ['!!!', 'tap.xml'],
+    ['..', 'tap.xml'],
+    ['résultats', 'résultats.xml'],
+    ['测试', '测试.xml'],
+    ['my results', 'myresults.xml'],
+    ['report.XML', 'report.XML'],
+    ['x.y"z', 'x.yz'],
+    ['a.', 'a.xml']
+  ]) {
+    it(`-n '${name}' writes ${file}`, t => {
+      const dir = tempDir(t)
+
+      run(['-o', dir, '-n', name], { input: PASSING })
+
+      assert.deepEqual(readdirSync(dir), [file])
+    })
+  }
 
   it('-o pointing at an existing file exits 1 with an error', t => {
     const file = path.join(tempDir(t), 'not-a-dir')
