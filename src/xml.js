@@ -1,14 +1,35 @@
 const { EOL } = require('node:os')
+const { stripVTControlCharacters } = require('node:util')
 
 const ESCAPES = {
   '&': '&amp;',
   '<': '&lt;',
   '>': '&gt;',
-  '"': '&quot;'
+  '"': '&quot;',
+  '\t': '&#9;',
+  '\n': '&#10;',
+  '\r': '&#13;'
 }
 
-const escapeText = str => String(str).replace(/[&<>]/g, c => ESCAPES[c])
-const escapeAttr = str => String(str).replace(/[&<>"]/g, c => ESCAPES[c])
+// Characters that are not allowed anywhere in an XML 1.0 document
+// eslint-disable-next-line no-control-regex
+const INVALID_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g
+
+/**
+ * Makes a string safe to put in an XML document
+ * Terminal escape sequences (like ANSI colours) are removed completely, other invalid
+ * characters are dropped, and lone surrogates are replaced with U+FFFD
+ * @param {*} value
+ * @returns {string}
+ */
+const clean = value => stripVTControlCharacters(String(value))
+  .toWellFormed()
+  .replace(INVALID_CHARS, '')
+
+// Parsers normalize line endings in text, so \r is encoded to survive
+const escapeText = value => clean(value).replace(/[&<>\r]/g, c => ESCAPES[c])
+// Parsers turn raw whitespace in attributes into spaces, so it is encoded to survive
+const escapeAttr = value => clean(value).replace(/[&<>"\t\n\r]/g, c => ESCAPES[c])
 
 /**
  * @typedef {Object} XmlElement
