@@ -2,11 +2,7 @@
 <testsuites tests="2" name="Tap-Junit" failures="1">
   <testsuite name="Tap-Junit-Suite" tests="2" skipped="0" failures="1">
     <testcase name="should be strictly equal" id="1">
-      <failure message="operator: equal
-expected: 2
-actual: 1
-at: Test.&lt;anonymous&gt; (tests/passAndFail.js:9:5)
-stack: Error: should be strictly equal     at Test.assert [as _assert] (node_modules/tape/lib/test.js:492:48)     at Test.strictEqual (node_modules/tape/lib/test.js:670:7)     at Test.&lt;anonymous&gt; (tests/passAndFail.js:9:5)     at Test.run (node_modules/tape/lib/test.js:126:28)     at Immediate.next [as _onImmediate] (node_modules/tape/lib/results.js:158:7)     at process.processImmediate (node:internal/timers:574:21)" type="fail"/>
+      <failure message="operator: equal&#10;expected: 2&#10;actual: 1&#10;at: Test.&lt;anonymous&gt; (tests/passAndFail.js:9:5)&#10;stack: Error: should be strictly equal     at Test.assert [as _assert] (node_modules/tape/lib/test.js:492:48)     at Test.strictEqual (node_modules/tape/lib/test.js:670:7)     at Test.&lt;anonymous&gt; (tests/passAndFail.js:9:5)     at Test.run (node_modules/tape/lib/test.js:126:28)     at Immediate.next [as _onImmediate] (node_modules/tape/lib/results.js:158:7)     at process.processImmediate (node:internal/timers:574:21)" type="fail"/>
       <system-out># 1 === 2
 </system-out>
     </testcase>

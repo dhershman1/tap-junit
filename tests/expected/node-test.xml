@@ -2,11 +2,7 @@
 <testsuites tests="1" name="Tap-Junit" failures="1">
   <testsuite name="Tap-Junit-Suite" tests="1" skipped="0" failures="1">
     <testcase name="math" id="1">
-      <failure message="type: suite
-location: math.test.js:4:1
-failureType: subtestsFailed
-error: 1 subtest failed
-code: ERR_TEST_FAILURE" type="fail"/>
+      <failure message="type: suite&#10;location: math.test.js:4:1&#10;failureType: subtestsFailed&#10;error: 1 subtest failed&#10;code: ERR_TEST_FAILURE" type="fail"/>
     </testcase>
   </testsuite>
 </testsuites>

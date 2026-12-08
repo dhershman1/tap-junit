@@ -6,7 +6,7 @@
       <failure message="" type="fail"/>
     </testcase>
     <testcase name="" id="3">
-      <skipped/>
+      <skipped message="simple comparison - ignored"/>
     </testcase>
   </testsuite>
 </testsuites>
