@@ -63,6 +63,69 @@ describe('several TAP streams in one input (like cat a.tap b.tap)', () => {
   })
 })
 
+// Prove (and pgTAP's pg_prove) prints each file's summary "ok" on its own line in verbose mode
+describe('prove verbose output', () => {
+  it('does not count the "ok" after each file as a test (issue #44)', () => {
+    const { code, stdout } = run([], { input: fixture('pg-prove.tap') })
+
+    assert.deepEqual(caseNames(stdout), ['1:slugify function test 1', '2:slugify function test 2', '3:slugify function test 3'])
+    assert.match(stdout, /<testsuites tests="3" name="Tap-Junit" failures="0" errors="0">/)
+    assert.equal(code, 0)
+  })
+
+  it('keeps the "ok" with the rest of prove\'s output in system-out', () => {
+    const { stdout } = run([], { input: fixture('pg-prove.tap') })
+
+    assert.match(stdout, /<system-out>t\/utils.sql .......\nok\nAll tests successful.\n/)
+  })
+
+  it('handles several files', () => {
+    const { code, stdout } = run([], { input: fixture('pg-prove-multi.tap') })
+
+    assert.deepEqual(caseNames(stdout), [
+      '1:group test 1', '2:group test 2', '3:slugify function test 1', '4:slugify function test 2', '5:slugify function test 3'
+    ])
+    assert.match(stdout, /errors="0"/)
+    assert.equal(code, 0)
+  })
+
+  it('handles files with the plan at the end (done_testing)', () => {
+    const { code, stdout } = run([], { input: tap('t/a.t ..', 'ok 1 a', '1..1', 'ok', 't/b.t ..', 'ok 1 b', '1..1', 'ok') })
+
+    assert.deepEqual(caseNames(stdout), ['1:a', '2:b'])
+    assert.equal(code, 0)
+  })
+
+  it('still reports a failing file', () => {
+    const { code, stdout } = run([], { input: tap('t/x.t ..', '1..2', 'ok 1 a', 'not ok 2 b', 'Failed 1/2 subtests') })
+
+    assert.match(stdout, /<testcase name="b" id="2"><failure/)
+    assert.equal(code, 1)
+  })
+
+  it('counts a bare "ok" as a test before the planned number of tests is reached', () => {
+    const { stdout } = run([], { input: tap('1..3', 'ok 1 a', 'ok', 'ok 3 c') })
+
+    assert.deepEqual(caseNames(stdout), ['1:a', '2:', '3:c'])
+    assert.match(stdout, /errors="0"/)
+  })
+
+  it('counts a bare "ok" as a test when there is no plan yet', () => {
+    const { stdout } = run([], { input: tap('ok 1 a', 'ok', '1..2') })
+
+    assert.deepEqual(caseNames(stdout), ['1:a', '2:'])
+  })
+
+  it('counts an "ok" with a number or description as a test, even after the plan is complete', () => {
+    for (const extra of ['ok 2', 'ok - extra']) {
+      const { stdout } = run([], { input: tap('1..1', 'ok 1 a', extra) })
+
+      assert.equal(caseNames(stdout)[1].startsWith('2:'), true)
+      assert.match(stdout, /errors="1"/)
+    }
+  })
+})
+
 describe('input without TAP', () => {
   it('reports empty input as an error, it usually means the test runner crashed', () => {
     const { code, stdout } = run([], { input: '' })
