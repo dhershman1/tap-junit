@@ -135,6 +135,7 @@ But wait, there's more:
 - **Failures**: the `message` attribute is the YAML `message`, or node's `error`, or else the test's description (in TAP that is the assertion message). The rest of the YAML diagnostics, like the stack trace, are the text of the `<failure>` element, which tools like Jenkins show as the stacktrace
 - **Subtests**: a parent test is left out when it only summarises its subtests, so a failure is not counted twice. It is kept when it has an error of its own, like a failing `before` hook, or when none of its subtests failed
 - **Several TAP streams**: TAP outputs joined together (like `cat a.tap b.tap`) are merged into the one `<testsuite>`. A new stream starts at a `TAP version` line, a second plan, or a test after a plan that ended the previous stream
+- **prove and pg_prove**: in verbose mode, Perl's `prove` ends each file with a bare `ok` on its own line. Once a file's planned tests are done, that `ok` is kept in `<system-out>` with the rest of prove's output instead of being counted as a test
 - **Broken YAML**: a YAML block that can't be parsed after a failing test is still put in its `<failure>`, as plain text
 - **Valid XML**: terminal color codes and other characters that are not allowed in XML are removed
 
