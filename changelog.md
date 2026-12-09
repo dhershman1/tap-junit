@@ -56,6 +56,7 @@
 - The `# failed N of M tests` summary comment is now ignored when either number has more than one digit, instead of being recorded as the next test's `system-out`
 - Skipped tests now include their reason, as `<skipped message="reason"/>`
 - Removed an unreachable code path for `operator` failures, which would have produced an invalid `<type>` element
+- Verbose output from Perl's `prove` and pgTAP's `pg_prove` no longer fails. They end each file with a bare `ok`, which was counted as an extra, nameless test and made the run fail. Once a file's planned tests are done, that `ok` is now kept in `<system-out>` instead [#44](https://github.com/dhershman1/tap-junit/issues/44)
 - Several TAP streams joined together (like `cat a.tap b.tap | tap-junit`) are now merged into one report. Previously everything after the first stream was silently dropped, so its failures were lost and the run could pass
 - Characters that take more than one byte (accents, CJK, emoji) are no longer garbled into `�` when they are split between two chunks of input, which could happen at random in large outputs
 - `-n`/`--name` now keeps letters in any language (`-n résultats` writes `résultats.xml` instead of `rsultats.xml`), and falls back to `tap.xml` when nothing usable is left
