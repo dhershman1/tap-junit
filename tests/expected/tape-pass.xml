@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<testsuites tests="4" name="Tap-Junit" failures="0" errors="0">
+  <testsuite name="Tap-Junit-Suite" tests="4" skipped="1" failures="0" errors="0">
+    <testcase name="test is equal" id="1">
+      <system-out># 1 === 1
+</system-out>
+    </testcase>
+    <testcase name="test skip extra" id="2">
+      <skipped/>
+      <system-out># 1 === 1
+</system-out>
+    </testcase>
+    <testcase name="should not be strictly equal" id="3">
+      <system-out># 1 === 1
+</system-out>
+    </testcase>
+    <testcase name="should be strictly equal" id="4">
+      <system-out># 2 === 2
+</system-out>
+    </testcase>
+  </testsuite>
+</testsuites>
+

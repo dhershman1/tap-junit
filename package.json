@@ -1,36 +1,34 @@
 {
   "name": "tap-junit",
-  "version": "5.0.4",
+  "version": "6.0.0",
   "description": "Silly small, silly easy junit output formatter for tap.",
+  "type": "module",
   "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./package.json": "./package.json"
+  },
   "bin": {
     "tap-junit": "bin/tap-junit"
   },
+  "files": [
+    "bin/",
+    "src/"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
-    "prepack": "npm run lint",
-    "test": "tape tests/pass.js | cross-env bin/tap-junit -o output/test -n pass -s suite-name -p",
-    "test:ava": "cross-env bin/tap-junit --output output --name ava.xml --suite ava --input tests/ava.tap -p",
-    "ci:input": "cross-env bin/tap-junit --output output --name api.xuni --suite api-test --input tests/non-tape.tap",
-    "ci:zero": "tape tests/pass.js | cross-env bin/tap-junit > output/pass-zero.xml",
-    "ci:nontape": "cross-env bin/tap-junit --output output/test --name nontape.xml < tests/non-tape.tap",
-    "ci:nooutput": "tape tests/pass.js | cross-env bin/tap-junit",
-    "ci:skip": "tape tests/skip.js | cross-env bin/tap-junit -o output/test -n skip",
-    "ci:jtap": "cross-env bin/tap-junit -o output -n dependencies.xml -i tests/j-tap.tap -c jenkins-deps",
-    "test:tape": "tape tests/pass.js",
-    "test:tapx": "cross-env bin/tap-junit -i tests/tapX.tap -o output/test -n tapx",
-    "test:bat": "cross-env bin/tap-junit -i tests/bats-1.0.0.txt -o output/test -n bat -p",
-    "test:basic": "cross-env bin/tap-junit -i tests/basic.tap -o output/test -n basic -p",
-    "test:basic2": "cross-env bin/tap-junit -i tests/basic2.tap -o output/test -n basic2 -p",
-    "all": "npm-run-all test test:* ci:*",
-    "ci": "npm-run-all test ci:*",
-    "test:fail": "tape tests/fail.js | cross-env bin/tap-junit --output output/test -n failure -p",
-    "test:err": "tape tests/error.js | cross-env bin/tap-junit --output output/test",
-    "test:yaml": "cat tests/yaml.tap | cross-env bin/tap-junit -o output/test -n yaml",
-    "lint": "standard src/**"
+    "prepack": "npm run lint && npm test",
+    "lint": "eslint",
+    "test": "node --test \"tests/*.spec.js\"",
+    "test:cov": "c8 node --test \"tests/*.spec.js\"",
+    "coverage": "c8 check-coverage --lines 90 --branches 90 --functions 90 --statements 90",
+    "report": "c8 report --reporter=text-lcov > coverage.lcov"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/dhershman1/tap-junit.git"
+    "url": "git+https://github.com/dhershman1/tap-junit.git"
   },
   "keywords": [
     "test",
@@ -48,14 +46,11 @@
   },
   "homepage": "https://github.com/dhershman1/tap-junit#readme",
   "dependencies": {
-    "minimist": "1.2.8",
-    "tap-parser": "18.0.0",
-    "xmlbuilder2": "3.1.1"
+    "tap-parser": "18.3.4"
   },
   "devDependencies": {
-    "cross-env": "7.0.3",
-    "npm-run-all": "4.1.5",
-    "standard": "17.1.2",
-    "tape": "5.9.0"
+    "c8": "12.0.0",
+    "eslint": "10.16.0",
+    "neostandard": "0.14.2"
   }
 }

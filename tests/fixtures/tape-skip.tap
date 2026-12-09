@@ -1,0 +1,11 @@
+TAP version 13
+# a + b = ab
+ok 1 should be deeply equivalent
+# SKIP skipped
+
+1..1
+# tests 1
+# pass  1
+
+# ok
+

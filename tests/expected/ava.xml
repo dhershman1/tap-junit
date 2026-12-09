@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<testsuites tests="1" name="Tap-Junit" failures="1" errors="0">
+  <testsuite name="Tap-Junit-Suite" tests="1" skipped="0" failures="1" errors="0">
+    <testcase name="2+2=4" id="1">
+      <failure message="2+2=4" type="fail">name: AssertionError
+assertion: is
+values:
+  Difference::
+    - 4
+    + 5
+at: test.js:4:4</failure>
+    </testcase>
+  </testsuite>
+</testsuites>
+

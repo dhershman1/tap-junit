@@ -1,0 +1,15 @@
+TAP version 13
+# 1 === 1
+ok 1 test is equal
+ok 2 test skip extra # SKIP
+ok 3 should not be strictly equal
+# 2 === 2
+ok 4 should be strictly equal
+# SKIP skipped test
+
+1..4
+# tests 4
+# pass  4
+
+# ok
+

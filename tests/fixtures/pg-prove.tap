@@ -1,0 +1,9 @@
+t/utils.sql .......
+1..3
+ok 1 - slugify function test 1
+ok 2 - slugify function test 2
+ok 3 - slugify function test 3
+ok
+All tests successful.
+Files=1, Tests=3,  4 wallclock secs ( 0.19 usr  0.03 sys +  0.54 cusr  0.12 csys =  0.88 CPU)
+Result: PASS

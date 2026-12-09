@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<testsuites tests="5" name="Tap-Junit" failures="1" errors="0">
+  <testsuite name="Tap-Junit-Suite" tests="5" skipped="2" failures="1" errors="0">
+    <testcase name="math &gt; adds" id="1"/>
+    <testcase name="math &gt; subtracts" id="2">
+      <failure message="Expected values to be strictly equal:&#10;&#10;2 !== 1" type="fail">type: test
+location: math.test.js:6:3
+failureType: testCodeFailure
+code: ERR_ASSERTION
+name: AssertionError
+expected: 1
+actual: 2
+operator: strictEqual
+stack:
+  TestContext.&lt;anonymous&gt; (math.test.js:6:32)
+  Test.runInAsyncScope (node:async_hooks:227:14)
+  Test.run (node:internal/test_runner/test:1402:25)
+  Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+  Test.postRun (node:internal/test_runner/test:1542:19)
+  Test.run (node:internal/test_runner/test:1467:12)
+  async Promise.all (index 0)
+  async Suite.run (node:internal/test_runner/test:1905:7)
+  async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)</failure>
+    </testcase>
+    <testcase name="math &gt; nested &gt; multiplies" id="3"/>
+    <testcase name="math &gt; nested &gt; is not ready yet" id="4">
+      <skipped/>
+    </testcase>
+    <testcase name="math &gt; nested &gt; is skipped" id="5">
+      <skipped message="not on this platform"/>
+    </testcase>
+  </testsuite>
+</testsuites>
+

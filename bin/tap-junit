@@ -1,27 +1,44 @@
 #! /usr/bin/env node
 
 /* Modules */
-const parsedArgs = require('minimist')(process.argv.slice(2), {
-  alias: {
-    c: 'classname',
-    o: 'output',
-    n: 'name',
-    s: 'suite',
-    v: 'version',
-    i: 'input',
-    p: 'pretty'
-  }
-})
-const { version } = require('../package.json')
-const parser = require('../src/index.js')
-const { createReadStream } = require('fs')
-const path = require('path')
+import { parseArgs } from 'node:util'
+import { createReadStream } from 'node:fs'
+import { createRequire } from 'node:module'
+import path from 'node:path'
+import parser from '../src/index.js'
+
+// createRequire instead of a JSON import, which prints an ExperimentalWarning on some Node 22 releases
+const { version } = createRequire(import.meta.url)('../package.json')
+
+const options = {
+  classname: { type: 'string', short: 'c' },
+  output: { type: 'string', short: 'o' },
+  name: { type: 'string', short: 'n' },
+  suite: { type: 'string', short: 's' },
+  version: { type: 'boolean', short: 'v' },
+  input: { type: 'string', short: 'i' },
+  pretty: { type: 'boolean', short: 'p' }
+}
+
+let parsedArgs
+
+try {
+  parsedArgs = parseArgs({ options }).values
+} catch (err) {
+  // Unknown flags, or a flag like -o that is missing its value
+  console.error(`Tap-Junit: ${err.message}`)
+  process.exit(1)
+}
 
 /* Output */
 if (parsedArgs.version) {
   console.log(version)
 } else if (parsedArgs.input) {
-  createReadStream(path.join(process.cwd(), parsedArgs.input))
+  createReadStream(path.resolve(parsedArgs.input))
+    .on('error', err => {
+      console.error(`Tap-Junit: Unable to read the input file: ${err.message}`)
+      process.exit(1)
+    })
     .pipe(parser(parsedArgs))
 } else {
   process.stdin

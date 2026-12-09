@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<testsuites tests="3" name="Tap-Junit" failures="0" errors="0">
+  <testsuite name="Tap-Junit-Suite" tests="3" skipped="0" failures="0" errors="0">
+    <testcase name="slugify function test 1" id="1"/>
+    <testcase name="slugify function test 2" id="2"/>
+    <testcase name="slugify function test 3" id="3"/>
+    <system-out>t/utils.sql .......
+ok
+All tests successful.
+Files=1, Tests=3,  4 wallclock secs ( 0.19 usr  0.03 sys +  0.54 cusr  0.12 csys =  0.88 CPU)
+Result: PASS
+</system-out>
+  </testsuite>
+</testsuites>
+

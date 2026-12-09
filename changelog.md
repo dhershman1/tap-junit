@@ -1,5 +1,96 @@
 # Changelog
 
+## v6.0.0
+
+### BREAKING CHANGES
+
+- Node.js 22.12 or newer is now required
+- tap-junit is now an ES module
+  - The CLI works the same, including running `./node_modules/tap-junit/bin/tap-junit` directly
+  - `import tapJunit from 'tap-junit'` works as before
+  - `require('tap-junit')` still returns the function itself on Node 22.12+ (on 22.12 itself, Node prints a one time `ExperimentalWarning`). It does not work on Node 22.0 to 22.11
+  - Added an `exports` map, so only the main entry and `tap-junit/package.json` can be imported. Deep imports like `tap-junit/src/serialize.js` are no longer possible
+- Command line arguments are now parsed strictly
+  - Unknown flags (like a typo of `--output`) now print an error and exit with code `1` instead of being silently ignored
+  - Flags that need a value (`-o`, `-n`, `-s`, `-c`, `-i`) now error if the value is missing, instead of being treated as `true`
+  - Positional arguments are no longer allowed, so pass input files with `-i`/`--input`
+  - `-p`/`--pretty` and `-v`/`--version` no longer accept a value
+- `-n`/`--name` now only sets the output file name, and `-s`/`--suite` now sets the `<testsuites name>` (as the README always said). Previously `-s` did nothing and `-n` was also used as the suite name
+  - For programmatic use, the suite name option is now `suite` instead of `name`
+- Failing `# TODO` tests are now reported as `<skipped message="reason"/>` instead of `<failure>`, since TAP treats them as expected failures
+- The `failures` and `skipped` attributes are now counted from the test cases that are written. Previously tap-parser's counts were used, which also counted failing TODO and SKIP tests as failures
+- `<failure>` elements now follow the JUnit convention: a short `message` attribute, with the details as the element's text
+  - `message` is the YAML `message`, or node:test's `error`, or else the test's description so it is never empty anymore
+  - The text holds the rest of the YAML diagnostics
+  - For failures without YAML (bats, `Test::More`), the text holds the diagnostic comments
+- tap-junit now exits with code `1` when tests fail even when the XML is written to stdout (no `-o`)
+  - This also covers a "Bail out!" and a TAP stream that ends early, with or without `-o`
+  - The "Looks like some test suites failed" notice is now a single line on stderr, instead of an error with a stack trace
+- Subtests are now included, flattened into the one `<testsuite>` (previously only the parent's result was kept)
+  - Each subtest is named by its full path, for example `math > nested > multiplies`
+  - A parent result is left out when it only summarises its subtests, so failures are not counted twice. It is kept when it has its own error (like a failing `before` hook in `node:test`) or when none of its subtests failed
+  - Testcase `id`s are now the position of the test in the output (1, 2, 3...), since TAP numbers restart in every subtest
+- Problems with the TAP stream itself are now reported as a testcase with an `<error>` element, so CI tools show them
+  - `Bail out!` becomes `<testcase name="Bail out!"><error message="reason" type="bailout"/></testcase>`
+  - A stream that ends early (no plan, usually a crashed test run) or has the wrong number of tests becomes `<testcase name="Invalid TAP stream"><error message="no plan" type="tap-error"/></testcase>`
+  - `<testsuites>` and `<testsuite>` now have an `errors` attribute with the count
+- Comment handling now works for TAP in general, not only tape
+  - Comments after a failing test without a YAML block (how bats and Perl's `Test::More` report failures) are now that test's diagnostics, written as the text of its `<failure>` element. Previously they were lost, or attached to the next test
+  - Every comment line before a test is now kept in its `system-out`
+  - `# Subtest:` headers are no longer recorded as comments
+- Input without any TAP (empty, or only other output) is now reported as an `Invalid TAP stream` error with the message `no TAP input`, and exits with code `1`
+- For programmatic use, the returned stream is now a plain writable stream, not a tap-parser `Parser`, so it no longer emits tap-parser's events
+
+### Fixed
+
+- Output is now always valid XML 1.0
+  - Terminal escape sequences (like ANSI colours) are removed, so `\u001b[32mgreen\u001b[0m` becomes `green`
+  - Other characters that are not allowed in XML are removed, and lone surrogates are replaced with `�`
+  - Previously these were written as is, which made the whole file unreadable for XML parsers
+- Line breaks and tabs in attributes (like multi line failure messages) are now encoded as `&#10;`/`&#9;`, so XML parsers keep them instead of turning them into spaces
+- Failure details built from YAML diagnostics now keep multi line values, so stack traces and diffs are readable in CI tools instead of being squashed onto one line
+  - Nested values and lists are now indented under their key (previously only the first nested line was), and there is no trailing space after keys
+- Crash when a YAML diagnostic block contained a `null` value (for example `found: null`)
+- `-i`/`--input` now works with absolute paths
+- A missing or unreadable `-i`/`--input` file now prints a readable error and exits with code `1`, instead of an unhandled stream error
+- The `# failed N of M tests` summary comment is now ignored when either number has more than one digit, instead of being recorded as the next test's `system-out`
+- Skipped tests now include their reason, as `<skipped message="reason"/>`
+- Removed an unreachable code path for `operator` failures, which would have produced an invalid `<type>` element
+- Verbose output from Perl's `prove` and pgTAP's `pg_prove` no longer fails. They end each file with a bare `ok`, which was counted as an extra, nameless test and made the run fail. Once a file's planned tests are done, that `ok` is now kept in `<system-out>` instead [#44](https://github.com/dhershman1/tap-junit/issues/44)
+- Several TAP streams joined together (like `cat a.tap b.tap | tap-junit`) are now merged into one report. Previously everything after the first stream was silently dropped, so its failures were lost and the run could pass
+- Characters that take more than one byte (accents, CJK, emoji) are no longer garbled into `�` when they are split between two chunks of input, which could happen at random in large outputs
+- `-n`/`--name` now keeps letters in any language (`-n résultats` writes `résultats.xml` instead of `rsultats.xml`), and falls back to `tap.xml` when nothing usable is left
+- A YAML block that can't be parsed after a failing test is now kept as plain text in its `<failure>`, instead of being dropped
+- Subtest results that came before a `Bail out!` inside the subtest are no longer dropped
+
+### Improved
+
+- Cut the runtime dependencies from 3 to 1. A fresh install of tap-junit went from 13 packages (7.1 MB) to 6 (2.2 MB)
+  - Removed `minimist` in favour of Node's built in `util.parseArgs`
+  - Removed `xmlbuilder2` in favour of a small built in XML writer (`src/xml.js`). Output is byte for byte identical (the output changes in this release come from the fixes above)
+- Writing the output file now uses `fs/promises` `mkdir({ recursive: true })` instead of a hand rolled recursive callback
+- Output that is not TAP (like logging from the tests) is now kept in the `<testsuite>`'s `<system-out>`, instead of being dropped
+- The reason of a skip all plan (`1..0 # SKIP no database`) is now kept in the `<testsuite>`'s `<system-out>`, as `All tests skipped: no database`
+
+### Chore
+- Bumped `tap-parser` to `18.3.4`
+- Replaced `standard` with `eslint` + `neostandard` (flat config); linting now covers `bin/` and `tests/` too, not just `src/`
+- Removed the `cross-env` and `npm-run-all` dev dependencies; scripts now call `node bin/tap-junit` directly
+- CI now runs on Node 22.12.0 (the minimum supported), the latest 22.x and 24.x with current GitHub Actions, uses npm caching, and runs the test suite with coverage
+- Coverage is now uploaded to [Codecov](https://codecov.io/gh/dhershman1/tap-junit) from CI (Node 24), and CI fails if coverage drops below 90%
+- Added a `ci-passed` CI job that only passes when every test and lint job passed, so it can be the one required status check
+- Added a `files` whitelist to `package.json` (removed `.npmignore`) so the tests, fixtures, Dockerfile and `.github` folder are no longer published to npm
+- Simplified `.gitattributes` to normalize every text file to LF
+- `npm audit fix` for dev dependency advisories
+- Replaced the `tape` + manual CLI script runs with a real `node:test` suite that asserts on the generated XML
+  - Every TAP fixture (now in `tests/fixtures`) is checked against an expected XML file in `tests/expected`
+  - Added fixtures for real tape output (passing, failing, skipped, crashed mid run) and `node --test` output with nested subtests
+  - Covers CLI flags, file output, and exit codes
+  - Removed the `tape` dev dependency
+- The `Dockerfile` now builds from the repo's source on Node 24 (Alpine), instead of installing an old published version (5.0.3) on Node 20
+  - Runs `node` directly as the entrypoint, so the exit code is passed through
+- Rewrote the README: an options table with defaults, exit codes, a TAP to JUnit mapping table, how comments are handled, programmatic use, Docker usage, and upgrade notes from v5
+
 ## v5.0.4
 
 ### New

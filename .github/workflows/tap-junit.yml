@@ -2,59 +2,71 @@ name: Tap-Junit
 
 on:
   push:
-    branches: [ master, dev ]
+    branches: [master, development, 'release/**']
   pull_request:
-    branches: [ master ]
+    branches: [master, development]
+
+permissions:
+  contents: read
 
 jobs:
-
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [18.x, 20.x]
+        node-version: [22.12.0, 22.x, 24.x]
 
     steps:
-    - uses: actions/checkout@v2
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v2
-      with:
-        node-version: ${{ matrix.node-version }}
-    - name: Check node_module Cache
-      id: node-module-cache
-      uses: actions/cache@v2
-      with:
-          path: |
-              node_modules
-              */*/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-    - name: Install dependencies
-      if: steps.node-module-cache.outputs.cache-hit != 'true'
-      run: npm ci
-    - name: Test
-      run: npm test
+      - uses: actions/checkout@v7
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Test
+        run: npm run test:cov
+      - name: Check Coverage
+        run: npm run coverage
+      - name: Run Report
+        if: matrix.node-version == '24.x'
+        run: npm run report
+      - name: Upload Coverage
+        if: matrix.node-version == '24.x'
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+
   lint:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [18.x, 20.x]
-
     steps:
-    - uses: actions/checkout@v2
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v2
-      with:
-        node-version: ${{ matrix.node-version }}
-    - name: Check node_module Cache
-      id: node-module-cache
-      uses: actions/cache@v2
-      with:
-          path: |
-              node_modules
-              */*/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-    - name: Install dependencies
-      if: steps.node-module-cache.outputs.cache-hit != 'true'
-      run: npm ci
-    - name: Lint
-      run: npm run lint
+      - uses: actions/checkout@v7
+      - name: Use Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+
+  # The one check to require in the repo's ruleset, so changing the test matrix never needs a
+  # ruleset change. It always runs, since a skipped job would count as passing a required check
+  ci-passed:
+    if: always()
+    needs: [test, lint]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "A required job did not pass"
+              exit 1
+            fi
+          done
