@@ -77,7 +77,7 @@ function tapJunit (args) {
     parser.on('complete', final => { stream.final = final })
     streams.push(stream)
 
-    return parser
+    return { parser, output: stream.output }
   })
 
   // Every parser is ended (and complete) before the input finishes
